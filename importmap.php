@@ -25,4 +25,20 @@ return [
     '@hotwired/turbo' => [
         'version' => '8.0.23',
     ],
+    'chart.js' => [
+        'version' => '4.6.3',
+    ],
+    '@kurkle/color' => [
+        'version' => '0.6.6',
+    ],
+    'bootstrap' => [
+        'version' => '5.3.9',
+    ],
+    '@popperjs/core' => [
+        'version' => '2.11.8',
+    ],
+    'bootstrap/dist/css/bootstrap.min.css' => [
+        'version' => '5.3.9',
+        'type' => 'css',
+    ],
 ];
