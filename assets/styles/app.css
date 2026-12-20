@@ -1,3 +1,68 @@
-body {
-    background-color: skyblue;
+/* ------------------------------------------------------------
+   Plateforme de réservation de salles
+   Custom styles, loaded AFTER Bootstrap so they can override it.
+   ------------------------------------------------------------ */
+
+:root {
+    --brand: #6f42c1;
+    --brand-dark: #59359a;
+    --brand-light: #f1ebfa;
+
+    /* Make Bootstrap's own colors purple too */
+    --bs-primary: var(--brand);
+    --bs-primary-rgb: 111, 66, 193;
+    --bs-link-color: var(--brand);
+    --bs-link-color-rgb: 111, 66, 193;
+    --bs-link-hover-color: var(--brand-dark);
+    --bs-link-hover-color-rgb: 89, 53, 154;
+}
+
+/* Navigation bar */
+.navbar-app {
+    background-color: var(--brand);
+}
+
+/* Primary button */
+.btn-app {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: var(--brand);
+    --bs-btn-border-color: var(--brand);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--brand-dark);
+    --bs-btn-hover-border-color: var(--brand-dark);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--brand-dark);
+    --bs-btn-active-border-color: var(--brand-dark);
+}
+
+.btn-outline-app {
+    --bs-btn-color: var(--brand);
+    --bs-btn-border-color: var(--brand);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--brand);
+    --bs-btn-hover-border-color: var(--brand);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--brand-dark);
+    --bs-btn-active-border-color: var(--brand-dark);
+}
+
+/* Home page hero block */
+.hero {
+    background-color: var(--brand-light);
+    border-left: 6px solid var(--brand);
+}
+
+/* Cards: soft shadow and slight lift on hover */
+.card {
+    border: 0;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.card-hover {
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.card-hover:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
 }

@@ -1,0 +1,51 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Accueil{% endblock %}
+
+{% block body %}
+    <section class="hero rounded p-4 p-md-5 mb-4">
+        <h1 class="display-6 fw-bold mb-3">Plateforme de réservation de salles</h1>
+        <p class="lead mb-0">
+            Consultez les salles de l'établissement, demandez un créneau et suivez
+            l'état de vos réservations, le tout depuis un seul espace.
+        </p>
+    </section>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card card-hover h-100">
+                <div class="card-body">
+                    <h2 class="h5 card-title">Consulter les salles</h2>
+                    <p class="card-text text-muted">
+                        Capacité, description et équipements de chaque salle
+                        sont disponibles avant de faire une demande.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card card-hover h-100">
+                <div class="card-body">
+                    <h2 class="h5 card-title">Demander un créneau</h2>
+                    <p class="card-text text-muted">
+                        Choisissez une date et des horaires. La disponibilité est
+                        contrôlée automatiquement pour éviter les doubles réservations.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card card-hover h-100">
+                <div class="card-body">
+                    <h2 class="h5 card-title">Suivre ses demandes</h2>
+                    <p class="card-text text-muted">
+                        Chaque demande est validée par un administrateur. Vous
+                        consultez son statut et pouvez l'annuler selon les règles définies.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
