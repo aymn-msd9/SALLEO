@@ -3,49 +3,98 @@
 {% block title %}Accueil{% endblock %}
 
 {% block body %}
-    <section class="hero rounded p-4 p-md-5 mb-4">
-        <h1 class="display-6 fw-bold mb-3">Plateforme de réservation de salles</h1>
-        <p class="lead mb-0">
-            Consultez les salles de l'établissement, demandez un créneau et suivez
-            l'état de vos réservations, le tout depuis un seul espace.
-        </p>
+    {# Example day shown in the timetable. Hours are whole numbers (9 = 9 h). #}
+    {% set planning = [
+        {salle: 'Salle A101', blocs: [
+            {debut: 9, fin: 10, statut: 'acceptee', libelle: 'Acceptée'},
+            {debut: 10, fin: 11, statut: 'attente', libelle: 'En attente'}
+        ]},
+        {salle: 'Salle A102', blocs: [
+            {debut: 14, fin: 16, statut: 'attente', libelle: 'En attente'}
+        ]},
+        {salle: 'Laboratoire Info 1', blocs: [
+            {debut: 8, fin: 10, statut: 'acceptee', libelle: 'Acceptée'},
+            {debut: 13, fin: 15, statut: 'acceptee', libelle: 'Acceptée'}
+        ]},
+        {salle: 'Amphithéâtre', blocs: [
+            {debut: 11, fin: 13, statut: 'attente', libelle: 'En attente'}
+        ]}
+    ] %}
+
+    <section class="row align-items-center g-5">
+        <div class="col-lg-5">
+            <h1 class="accueil-titre">Trouvez une salle libre et réservez-la en quelques minutes.</h1>
+            <p class="accueil-texte">
+                SALLEO affiche les salles avec leur capacité et leurs équipements,
+                vérifie qu'aucun créneau ne se chevauche, puis transmet votre demande
+                à un administrateur.
+            </p>
+            {# Les boutons « Voir les salles » et « Se connecter » seront ajoutés #}
+            {# quand leurs routes existeront (phases 4 et 5). #}
+        </div>
+
+        <div class="col-lg-7">
+            <div class="planning" role="img"
+                 aria-label="Exemple d'emploi du temps : quatre salles, de 8 h à 18 h, avec des créneaux acceptés et en attente.">
+                <div class="planning-scroll">
+                    <div class="planning-grid">
+                        <div class="planning-row planning-head">
+                            {% for h in 8..17 %}
+                                <span class="planning-hour" style="grid-column: {{ h - 6 }}">{{ h }} h</span>
+                            {% endfor %}
+                        </div>
+
+                        {% for ligne in planning %}
+                            <div class="planning-row">
+                                <span class="planning-room">{{ ligne.salle }}</span>
+                                {% for h in 8..17 %}
+                                    <span class="planning-cell" style="grid-column: {{ h - 6 }}"></span>
+                                {% endfor %}
+                                {% for bloc in ligne.blocs %}
+                                    <span class="slot statut-{{ bloc.statut }}"
+                                          style="grid-column: {{ bloc.debut - 6 }} / {{ bloc.fin - 6 }}">{{ bloc.libelle }}</span>
+                                {% endfor %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            <p class="planning-note">
+                Exemple de journée. Un créneau en attente ou accepté bloque la salle,
+                un créneau refusé ou annulé la libère. Deux créneaux qui se suivent,
+                comme 9 h-10 h et 10 h-11 h, sont autorisés.
+            </p>
+        </div>
     </section>
 
-    <div class="row g-4">
-        <div class="col-md-4">
-            <div class="card card-hover h-100">
-                <div class="card-body">
-                    <h2 class="h5 card-title">Consulter les salles</h2>
-                    <p class="card-text text-muted">
-                        Capacité, description et équipements de chaque salle
-                        sont disponibles avant de faire une demande.
-                    </p>
-                </div>
-            </div>
+    <section class="row g-5 mt-4 pt-5">
+        <div class="col-lg-4">
+            <h2 class="h3">Ce qui arrive à votre demande</h2>
+            <p class="text-muted">
+                Chaque demande passe par un administrateur. Voici ce que signifie
+                chaque statut.
+            </p>
         </div>
 
-        <div class="col-md-4">
-            <div class="card card-hover h-100">
-                <div class="card-body">
-                    <h2 class="h5 card-title">Demander un créneau</h2>
-                    <p class="card-text text-muted">
-                        Choisissez une date et des horaires. La disponibilité est
-                        contrôlée automatiquement pour éviter les doubles réservations.
-                    </p>
+        <div class="col-lg-8">
+            <dl class="cycle">
+                <div class="cycle-ligne">
+                    <dt><span class="pill statut-attente">En attente</span></dt>
+                    <dd>Votre demande est envoyée et le créneau est déjà réservé pour vous, le temps qu'un administrateur la traite.</dd>
                 </div>
-            </div>
-        </div>
-
-        <div class="col-md-4">
-            <div class="card card-hover h-100">
-                <div class="card-body">
-                    <h2 class="h5 card-title">Suivre ses demandes</h2>
-                    <p class="card-text text-muted">
-                        Chaque demande est validée par un administrateur. Vous
-                        consultez son statut et pouvez l'annuler selon les règles définies.
-                    </p>
+                <div class="cycle-ligne">
+                    <dt><span class="pill statut-acceptee">Acceptée</span></dt>
+                    <dd>Le créneau est confirmé. Vous pouvez ensuite simuler le paiement depuis le détail de la réservation.</dd>
                 </div>
-            </div>
+                <div class="cycle-ligne">
+                    <dt><span class="pill statut-refusee">Refusée</span></dt>
+                    <dd>Le créneau est libéré pour les autres. Vous pouvez en demander un autre.</dd>
+                </div>
+                <div class="cycle-ligne">
+                    <dt><span class="pill statut-annulee">Annulée</span></dt>
+                    <dd>Vous avez annulé la demande, et le créneau est de nouveau disponible.</dd>
+                </div>
+            </dl>
         </div>
-    </div>
+    </section>
 {% endblock %}
