@@ -4,16 +4,30 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Accueil{% endblock %} · SALLEO</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@600;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
     {% block stylesheets %}{% endblock %}
     {% block javascripts %}
         {% block importmap %}{{ importmap('app') }}{% endblock %}
     {% endblock %}
 </head>
-<body class="d-flex flex-column min-vh-100 bg-light">
+<body class="d-flex flex-column min-vh-100">
 
     <nav class="navbar navbar-expand-lg navbar-dark navbar-app">
         <div class="container">
-            <a class="navbar-brand fw-bold" href="{{ path('app_home') }}">SALLEO</a>
+            <a class="navbar-brand" href="{{ path('app_home') }}">
+                <svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true">
+                    <rect x="0" y="0" width="12" height="5" rx="1.5" fill="#b9a6f0"/>
+                    <rect x="14" y="0" width="12" height="5" rx="1.5" fill="#ffffff"/>
+                    <rect x="6" y="8.5" width="14" height="5" rx="1.5" fill="#ffffff"/>
+                    <rect x="0" y="17" width="8" height="5" rx="1.5" fill="#ffffff"/>
+                    <rect x="10" y="17" width="16" height="5" rx="1.5" fill="#b9a6f0"/>
+                </svg>
+                SALLEO
+            </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
                     data-bs-target="#menuPrincipal" aria-controls="menuPrincipal"
                     aria-expanded="false" aria-label="Afficher le menu">
@@ -31,7 +45,7 @@
         </div>
     </nav>
 
-    <main class="container flex-grow-1 py-4">
+    <main class="container flex-grow-1 py-5">
         {% for type, messages in app.flashes %}
             {% for message in messages %}
                 <div class="alert alert-{{ type == 'error' ? 'danger' : type }} alert-dismissible fade show" role="alert">
@@ -44,8 +58,10 @@
         {% block body %}{% endblock %}
     </main>
 
-    <footer class="py-3 text-center text-muted small border-top bg-white">
-        SALLEO · Plateforme de réservation de salles · 2026-2027
+    <footer class="pied py-3">
+        <div class="container">
+            SALLEO, plateforme de réservation de salles. Projet du module PHP &amp; Framework, 2026-2027.
+        </div>
     </footer>
 
 </body>
