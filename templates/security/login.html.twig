@@ -1,0 +1,49 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Connexion{% endblock %}
+
+{% block body %}
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-5 col-xl-4">
+            <div class="panneau">
+                <h1 class="h3 mb-1">Connexion</h1>
+                <p class="text-muted mb-4">
+                    Connectez-vous pour demander une salle et suivre vos réservations.
+                </p>
+
+                {% if error %}
+                    <div class="alert alert-danger" role="alert">
+                        {{ error.messageKey|trans(error.messageData, 'security') }}
+                    </div>
+                {% endif %}
+
+                {% if app.user %}
+                    <div class="alert alert-info" role="alert">
+                        Vous êtes connecté en tant que {{ app.user.userIdentifier }}.
+                        <a href="{{ path('app_logout') }}">Se déconnecter</a>
+                    </div>
+                {% endif %}
+
+                <form method="post">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Adresse e-mail</label>
+                        <input type="email" id="username" name="_username" value="{{ last_username }}"
+                               class="form-control" autocomplete="email" required autofocus>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="password" class="form-label">Mot de passe</label>
+                        <input type="password" id="password" name="_password"
+                               class="form-control" autocomplete="current-password" required>
+                    </div>
+
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+                    <button type="submit" class="btn btn-app w-100">Se connecter</button>
+                </form>
+
+                {# Le lien « Créer un compte » sera ajouté avec la route d'inscription. #}
+            </div>
+        </div>
+    </div>
+{% endblock %}

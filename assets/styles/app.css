@@ -248,3 +248,23 @@ h1, h2, h3, h4, h5, h6 {
         gap: 0.35rem;
     }
 }
+
+/* ---------- Forms ---------- */
+
+.panneau {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+    padding: 2rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--violet);
+    box-shadow: 0 0 0 0.2rem rgba(107, 76, 196, 0.2);
+}
+
+.form-check-input:checked {
+    background-color: var(--violet);
+    border-color: var(--violet);
+}

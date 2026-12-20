@@ -19,9 +19,9 @@ class AppFixtures extends Fixture
     public function load(ObjectManager $manager): void
     {
         // ---------- Users (demo accounts, fictional passwords) ----------
-        $admin = $this->creerUtilisateur('Admin', 'EMSI', 'admin@emsi.ma', 'Admin123!', ['ROLE_ADMIN']);
-        $user1 = $this->creerUtilisateur('Alaoui', 'Sara', 'sara@emsi.ma', 'User123!');
-        $user2 = $this->creerUtilisateur('Bennani', 'Youssef', 'youssef@emsi.ma', 'User123!');
+        $admin = $this->creerUtilisateur('Admin', 'EMSI', 'admin@salleo.ma', 'Admin123!', ['ROLE_ADMIN']);
+        $user1 = $this->creerUtilisateur('Alaoui', 'Sara', 'sara@salleo.ma', 'User123!');
+        $user2 = $this->creerUtilisateur('Bennani', 'Youssef', 'youssef@salleo.ma', 'User123!');
 
         foreach ([$admin, $user1, $user2] as $utilisateur) {
             $manager->persist($utilisateur);
