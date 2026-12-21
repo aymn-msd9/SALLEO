@@ -1,0 +1,46 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Salles{% endblock %}
+
+{% block body %}
+    <div class="mb-4">
+        <h1 class="h3 mb-1">Salles</h1>
+        <p class="text-muted mb-0">Salles disponibles : {{ rooms.totalItemCount }}</p>
+    </div>
+
+    {% if rooms.totalItemCount > 0 %}
+        <div class="panneau p-0 overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-salles align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Salle</th>
+                            <th scope="col">Capacité</th>
+                            <th scope="col">Équipements</th>
+                            <th scope="col"><span class="visually-hidden">Actions</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for room in rooms %}
+                            <tr>
+                                <td class="fw-semibold">{{ room.nom }}</td>
+                                <td>{{ room.capacite }} places</td>
+                                <td class="text-muted">{{ room.equipements ?: 'Non renseignés' }}</td>
+                                <td class="text-end">
+                                    <a class="btn btn-outline-app btn-sm"
+                                       href="{{ path('app_room_show', {id: room.id}) }}">Voir le détail</a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-center mt-4">
+            {{ knp_pagination_render(rooms, '@KnpPaginator/Pagination/bootstrap_v5_pagination.html.twig') }}
+        </div>
+    {% else %}
+        <p class="text-muted">Aucune salle n’est disponible pour le moment.</p>
+    {% endif %}
+{% endblock %}

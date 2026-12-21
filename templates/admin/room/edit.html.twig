@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier {{ room.nom }}{% endblock %}
+
+{% block body %}
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-6">
+            <a href="{{ path('admin_room_index') }}" class="text-decoration-none small">← Retour aux salles</a>
+            <h1 class="h3 mt-1 mb-4">Modifier la salle</h1>
+
+            <div class="panneau">
+                {{ include('admin/room/_form.html.twig', {bouton: 'Enregistrer les modifications'}) }}
+            </div>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des salles{% endblock %}
+
+{% block body %}
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <div>
+            <a href="{{ path('admin_dashboard') }}" class="text-decoration-none small">← Administration</a>
+            <h1 class="h3 mb-0 mt-1">Gestion des salles</h1>
+        </div>
+        <a class="btn btn-app" href="{{ path('admin_room_new') }}">Nouvelle salle</a>
+    </div>
+
+    <div class="panneau p-0 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-salles align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Salle</th>
+                        <th scope="col">Capacité</th>
+                        <th scope="col">État</th>
+                        <th scope="col" class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for room in rooms %}
+                        <tr>
+                            <td class="fw-semibold">{{ room.nom }}</td>
+                            <td>{{ room.capacite }} places</td>
+                            <td>
+                                {% if room.active %}
+                                    <span class="pill statut-acceptee">Active</span>
+                                {% else %}
+                                    <span class="pill statut-annulee">Désactivée</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-outline-app btn-sm"
+                                   href="{{ path('admin_room_edit', {id: room.id}) }}">Modifier</a>
+
+                                <form method="post" action="{{ path('admin_room_toggle', {id: room.id}) }}" class="d-inline">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('toggle-room-' ~ room.id) }}">
+                                    <button type="submit" class="btn btn-outline-secondary btn-sm">
+                                        {{ room.active ? 'Désactiver' : 'Activer' }}
+                                    </button>
+                                </form>
+
+                                <form method="post" action="{{ path('admin_room_delete', {id: room.id}) }}" class="d-inline"
+                                      onsubmit="return confirm('Supprimer définitivement cette salle ?');">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete-room-' ~ room.id) }}">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Supprimer</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="4" class="text-muted py-4 text-center">Aucune salle pour le moment.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-center mt-4">
+        {{ knp_pagination_render(rooms, '@KnpPaginator/Pagination/bootstrap_v5_pagination.html.twig') }}
+    </div>
+{% endblock %}

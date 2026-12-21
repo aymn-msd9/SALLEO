@@ -4,6 +4,7 @@ namespace App\Repository;
 
 use App\Entity\Room;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\Query;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -16,28 +17,29 @@ class RoomRepository extends ServiceEntityRepository
         parent::__construct($registry, Room::class);
     }
 
-//    /**
-//     * @return Room[] Returns an array of Room objects
-//     */
-//    public function findByExampleField($value): array
-//    {
-//        return $this->createQueryBuilder('r')
-//            ->andWhere('r.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->orderBy('r.id', 'ASC')
-//            ->setMaxResults(10)
-//            ->getQuery()
-//            ->getResult()
-//        ;
-//    }
+    /**
+     * Query for the public list: only active rooms, sorted by name.
+     * It returns a Query and does NOT run it: the paginator needs to add
+     * LIMIT/OFFSET before the query is executed.
+     */
+    public function queryActives(): Query
+    {
+        return $this->createQueryBuilder('r')
+            ->andWhere('r.active = :active')
+            ->setParameter('active', true)
+            ->orderBy('r.nom', 'ASC')
+            ->getQuery();
+    }
 
-//    public function findOneBySomeField($value): ?Room
-//    {
-//        return $this->createQueryBuilder('r')
-//            ->andWhere('r.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->getQuery()
-//            ->getOneOrNullResult()
-//        ;
-//    }
+    /**
+     * Query for the admin list: every room, active or not.
+     * Inactive rooms come last, then alphabetical order.
+     */
+    public function queryToutes(): Query
+    {
+        return $this->createQueryBuilder('r')
+            ->orderBy('r.active', 'DESC')
+            ->addOrderBy('r.nom', 'ASC')
+            ->getQuery();
+    }
 }

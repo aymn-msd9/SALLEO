@@ -1,0 +1,36 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ room.nom }}{% endblock %}
+
+{% block body %}
+    <a href="{{ path('app_room_index') }}" class="text-decoration-none small">← Retour aux salles</a>
+
+    <div class="row g-5 mt-0">
+        <div class="col-lg-7">
+            <h1 class="h2 mb-1">{{ room.nom }}</h1>
+            <p class="fs-5 text-muted">{{ room.capacite }} places</p>
+
+            <h2 class="h5 mt-4">Description</h2>
+            {% if room.description %}
+                <p>{{ room.description|nl2br }}</p>
+            {% else %}
+                <p class="text-muted">Aucune description renseignée.</p>
+            {% endif %}
+        </div>
+
+        <div class="col-lg-5">
+            <div class="panneau">
+                <h2 class="h5">Équipements</h2>
+                {% if room.equipements %}
+                    <ul class="mb-0">
+                        {% for equipement in room.equipements|split(',') %}
+                            <li>{{ equipement|trim }}</li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-muted mb-0">Aucun équipement renseigné.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% endblock %}

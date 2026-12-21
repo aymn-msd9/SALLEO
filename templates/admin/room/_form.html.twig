@@ -1,0 +1,14 @@
+{% form_theme form 'bootstrap_5_layout.html.twig' %}
+
+{{ form_start(form) }}
+    {{ form_row(form.nom) }}
+    {{ form_row(form.capacite) }}
+    {{ form_row(form.description) }}
+    {{ form_row(form.equipements) }}
+    {{ form_row(form.active) }}
+
+    <div class="d-flex gap-2 mt-3">
+        <button type="submit" class="btn btn-app">{{ bouton|default('Enregistrer') }}</button>
+        <a href="{{ path('admin_room_index') }}" class="btn btn-outline-secondary">Annuler</a>
+    </div>
+{{ form_end(form) }}

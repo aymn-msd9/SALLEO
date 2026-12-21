@@ -268,3 +268,26 @@ h1, h2, h3, h4, h5, h6 {
     background-color: var(--violet);
     border-color: var(--violet);
 }
+
+/* ---------- Tables and pagination ---------- */
+
+.table-salles thead th {
+    padding-block: 0.8rem;
+    background: var(--mist);
+    border-bottom: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.table-salles tbody td {
+    padding-block: 0.9rem;
+}
+
+.pagination {
+    --bs-pagination-color: var(--violet);
+    --bs-pagination-hover-color: var(--violet-deep);
+    --bs-pagination-focus-color: var(--violet-deep);
+    --bs-pagination-active-bg: var(--violet);
+    --bs-pagination-active-border-color: var(--violet);
+}

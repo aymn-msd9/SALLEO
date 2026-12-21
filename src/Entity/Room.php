@@ -74,7 +74,7 @@ class Room
         return $this->capacite;
     }
 
-    public function setCapacite(int $capacite): static
+    public function setCapacite(?int $capacite): static
     {
         $this->capacite = $capacite;
 

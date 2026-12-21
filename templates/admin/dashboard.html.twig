@@ -3,9 +3,20 @@
 {% block title %}Administration{% endblock %}
 
 {% block body %}
-    <h1 class="h3 mb-3">Administration</h1>
-    <p class="text-muted">
-        Le tableau de bord, la gestion des salles, des utilisateurs et des réservations
-        seront ajoutés ici dans les prochaines phases.
+    <h1 class="h3 mb-4">Administration</h1>
+
+    <div class="row g-4">
+        <div class="col-md-6 col-lg-4">
+            <div class="panneau h-100">
+                <h2 class="h5">Salles</h2>
+                <p class="text-muted">Ajouter, modifier, désactiver ou supprimer les salles.</p>
+                <a class="btn btn-outline-app btn-sm" href="{{ path('admin_room_index') }}">Gérer les salles</a>
+            </div>
+        </div>
+    </div>
+
+    <p class="text-muted mt-4 mb-0">
+        Le tableau de bord statistique, la gestion des réservations et celle des utilisateurs
+        seront ajoutés dans les prochaines phases.
     </p>
 {% endblock %}
