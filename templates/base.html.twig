@@ -42,6 +42,12 @@
                         <a class="nav-link{{ app.current_route starts with 'app_room' ? ' active' : '' }}"
                            href="{{ path('app_room_index') }}">Salles</a>
                     </li>
+                    {% if app.user %}
+                        <li class="nav-item">
+                            <a class="nav-link{{ app.current_route starts with 'app_reservation' ? ' active' : '' }}"
+                               href="{{ path('app_reservation_index') }}">Mes réservations</a>
+                        </li>
+                    {% endif %}
                     {% if is_granted('ROLE_ADMIN') %}
                         <li class="nav-item">
                             <a class="nav-link{{ app.current_route starts with 'admin_' ? ' active' : '' }}"

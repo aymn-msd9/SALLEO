@@ -3,7 +3,12 @@
 namespace App\Repository;
 
 use App\Entity\Reservation;
+use App\Entity\Room;
+use App\Entity\User;
+use App\Enum\StatutReservation;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\Types\Types;
+use Doctrine\ORM\Query;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -16,28 +21,58 @@ class ReservationRepository extends ServiceEntityRepository
         parent::__construct($registry, Reservation::class);
     }
 
-//    /**
-//     * @return Reservation[] Returns an array of Reservation objects
-//     */
-//    public function findByExampleField($value): array
-//    {
-//        return $this->createQueryBuilder('r')
-//            ->andWhere('r.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->orderBy('r.id', 'ASC')
-//            ->setMaxResults(10)
-//            ->getQuery()
-//            ->getResult()
-//        ;
-//    }
+    /**
+     * Conflict detection (spec 4.4 and 7.3).
+     *
+     * Looks for a BLOCKING reservation (En attente or Acceptée) of the same
+     * room, on the same date, that overlaps the requested slot:
+     *
+     *     existing_start < requested_end  AND  existing_end > requested_start
+     *
+     * Strict comparisons on purpose: 09:00-10:00 and 10:00-11:00 do NOT overlap.
+     */
+    public function findConflit(
+        Room $room,
+        \DateTimeImmutable $date,
+        \DateTimeImmutable $heureDebut,
+        \DateTimeImmutable $heureFin,
+    ): ?Reservation {
+        $statutsBloquants = array_map(
+            static fn (StatutReservation $statut): string => $statut->value,
+            StatutReservation::bloquants(),
+        );
 
-//    public function findOneBySomeField($value): ?Reservation
-//    {
-//        return $this->createQueryBuilder('r')
-//            ->andWhere('r.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->getQuery()
-//            ->getOneOrNullResult()
-//        ;
-//    }
+        return $this->createQueryBuilder('r')
+            ->andWhere('r.room = :room')
+            ->andWhere('r.date = :date')
+            ->andWhere('r.statut IN (:statuts)')
+            ->andWhere('r.heureDebut < :fin')
+            ->andWhere('r.heureFin > :debut')
+            ->setParameter('room', $room)
+            // The explicit types matter: they tell Doctrine to compare only the
+            // DATE part, or only the TIME part, of the PHP objects.
+            ->setParameter('date', $date, Types::DATE_IMMUTABLE)
+            ->setParameter('statuts', $statutsBloquants)
+            ->setParameter('fin', $heureFin, Types::TIME_IMMUTABLE)
+            ->setParameter('debut', $heureDebut, Types::TIME_IMMUTABLE)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult();
+    }
+
+    /**
+     * Personal history of one user, most recent first (EF-04).
+     * Returns an unexecuted Query, ready for the paginator.
+     */
+    public function queryDeLUtilisateur(User $user): Query
+    {
+        return $this->createQueryBuilder('r')
+            ->addSelect('room')
+            ->innerJoin('r.room', 'room')
+            ->andWhere('r.user = :user')
+            ->setParameter('user', $user)
+            ->orderBy('r.date', 'DESC')
+            ->addOrderBy('r.heureDebut', 'DESC')
+            ->getQuery();
+    }
 }

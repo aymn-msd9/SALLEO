@@ -126,11 +126,27 @@ class Reservation
         return $this->heureFin;
     }
 
-    public function setHeureFin(\DateTimeImmutable $heureFin): static
+    public function setHeureFin(?\DateTimeImmutable $heureFin): static
     {
         $this->heureFin = $heureFin;
 
         return $this;
+    }
+
+        /**
+     * The real start moment of the reservation (date + start time).
+     * This is not a database column: it is computed from the two columns.
+     */
+    public function getDebut(): ?\DateTimeImmutable
+    {
+        if (null === $this->date || null === $this->heureDebut) {
+            return null;
+        }
+
+        return $this->date->setTime(
+            (int) $this->heureDebut->format('H'),
+            (int) $this->heureDebut->format('i'),
+        );
     }
 
     public function getStatut(): StatutReservation

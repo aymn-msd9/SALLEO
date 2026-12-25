@@ -1,0 +1,62 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes réservations{% endblock %}
+
+{% block body %}
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <div>
+            <h1 class="h3 mb-1">Mes réservations</h1>
+            <p class="text-muted mb-0">Historique et statut de vos demandes : {{ reservations.totalItemCount }}</p>
+        </div>
+        <a class="btn btn-app" href="{{ path('app_reservation_new') }}">Nouvelle demande</a>
+    </div>
+
+    {% if reservations.totalItemCount > 0 %}
+        <div class="panneau p-0 overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-salles align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Salle</th>
+                            <th scope="col">Date</th>
+                            <th scope="col">Horaire</th>
+                            <th scope="col">Statut</th>
+                            <th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for reservation in reservations %}
+                            <tr>
+                                <td class="fw-semibold">{{ reservation.room.nom }}</td>
+                                <td>{{ reservation.date|format_date('long') }}</td>
+                                <td>{{ reservation.heureDebut|format_time('short') }} à {{ reservation.heureFin|format_time('short') }}</td>
+                                <td>
+                                    <span class="pill statut-{{ reservation.statut.cle }}">{{ reservation.statut.value }}</span>
+                                </td>
+                                <td class="text-end">
+                                    {# Cancel button: only for a blocking status and a start in the future #}
+                                    {% if reservation.statut.estBloquant and reservation.debut > date() %}
+                                        <form method="post" action="{{ path('app_reservation_cancel', {id: reservation.id}) }}" class="d-inline"
+                                              onsubmit="return confirm('Annuler cette réservation ?');">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('cancel-reservation-' ~ reservation.id) }}">
+                                            <button type="submit" class="btn btn-outline-danger btn-sm">Annuler</button>
+                                        </form>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-center mt-4">
+            {{ knp_pagination_render(reservations, '@KnpPaginator/Pagination/bootstrap_v5_pagination.html.twig') }}
+        </div>
+    {% else %}
+        <div class="panneau text-center">
+            <p class="mb-3">Vous n’avez encore fait aucune demande.</p>
+            <a class="btn btn-outline-app" href="{{ path('app_room_index') }}">Voir les salles</a>
+        </div>
+    {% endif %}
+{% endblock %}

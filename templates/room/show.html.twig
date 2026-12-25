@@ -16,6 +16,14 @@
             {% else %}
                 <p class="text-muted">Aucune description renseignée.</p>
             {% endif %}
+
+            <div class="mt-4">
+                {% if app.user %}
+                    <a class="btn btn-app" href="{{ path('app_reservation_new', {room: room.id}) }}">Réserver cette salle</a>
+                {% else %}
+                    <a class="btn btn-outline-app" href="{{ path('app_login') }}">Se connecter pour réserver</a>
+                {% endif %}
+            </div>
         </div>
 
         <div class="col-lg-5">

@@ -26,7 +26,7 @@ enum StatutReservation: string
     }
 
     /**
-     * Bootstrap color used for the status badge in the interface.
+     * Bootstrap color name for this status.
      */
     public function couleur(): string
     {
@@ -35,6 +35,19 @@ enum StatutReservation: string
             self::Acceptee => 'success',
             self::Refusee => 'danger',
             self::Annulee => 'secondary',
+        };
+    }
+
+    /**
+     * Key used by the CSS classes of the status pills (statut-attente, ...).
+     */
+    public function cle(): string
+    {
+        return match ($this) {
+            self::EnAttente => 'attente',
+            self::Acceptee => 'acceptee',
+            self::Refusee => 'refusee',
+            self::Annulee => 'annulee',
         };
     }
 }
