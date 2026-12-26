@@ -80,6 +80,51 @@ final class ReservationService
      */
     public function annuler(Reservation $reservation, User $user): void
     {
+        $this->changerStatut($reservation, StatutReservation::Annulee, $user);
+    }
+
+    public function accepter(Reservation $reservation): void
+    {
+        $this->changerStatut($reservation, StatutReservation::Acceptee);
+    }
+
+    public function refuser(Reservation $reservation): void
+    {
+        $this->changerStatut($reservation, StatutReservation::Refusee);
+    }
+
+    private function changerStatut(Reservation $reservation, StatutReservation $cible, ?User $user = null): void
+    {
+        $this->entityManager->getConnection()->transactional(function () use ($reservation, $cible, $user): void {
+            // Same order as creation: serialize by room before touching a reservation.
+            $room = $reservation->getRoom();
+            $this->entityManager->refresh($room, LockMode::PESSIMISTIC_WRITE);
+            $this->entityManager->refresh($reservation, LockMode::PESSIMISTIC_WRITE);
+
+            if (StatutReservation::Annulee === $cible) {
+                $this->verifierAnnulation($reservation, $user);
+            } elseif (StatutReservation::EnAttente !== $reservation->getStatut()) {
+                throw new ReservationException('Cette demande n’est plus en attente.');
+            } elseif (StatutReservation::Acceptee === $cible) {
+                if (!$room->isActive()) {
+                    throw new ReservationException('Impossible d’accepter une demande pour une salle désactivée.');
+                }
+                $this->verifierRegles($reservation);
+                if (null !== $this->reservationRepository->findConflit(
+                    $room, $reservation->getDate(), $reservation->getHeureDebut(),
+                    $reservation->getHeureFin(), $reservation,
+                )) {
+                    throw new ReservationException('Une autre réservation bloque ce créneau.');
+                }
+            }
+
+            $reservation->setStatut($cible);
+            $this->entityManager->flush();
+        });
+    }
+
+    private function verifierAnnulation(Reservation $reservation, User $user): void
+    {
         if ($reservation->getUser() !== $user) {
             throw new ReservationException('Cette réservation ne vous appartient pas.');
         }
@@ -91,9 +136,6 @@ final class ReservationService
         if ($this->debutDe($reservation) <= new \DateTimeImmutable()) {
             throw new ReservationException('Une réservation déjà commencée ou passée ne peut pas être annulée.');
         }
-
-        $reservation->setStatut(StatutReservation::Annulee);
-        $this->entityManager->flush();
     }
 
     /**

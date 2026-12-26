@@ -1,0 +1,56 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des réservations{% endblock %}
+
+{% block body %}
+    <a href="{{ path('admin_dashboard') }}" class="text-decoration-none small">← Administration</a>
+    <h1 class="h3 mt-1 mb-4">Gestion des réservations</h1>
+
+    <div class="panneau p-0 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-salles align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Salle</th>
+                        <th scope="col">Demandeur</th>
+                        <th scope="col">Date et horaire</th>
+                        <th scope="col">Statut</th>
+                        <th scope="col" class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in reservations %}
+                        <tr>
+                            <td class="fw-semibold">
+                                {{ r.room.nom }}
+                                {% if not r.room.active %}<small class="d-block text-muted">Désactivée</small>{% endif %}
+                            </td>
+                            <td>{{ r.user.prenom }} {{ r.user.nom }}<small class="d-block text-muted">{{ r.user.email }}</small></td>
+                            <td>{{ r.date|format_date('long') }}<br>{{ r.heureDebut|format_time('short') }} à {{ r.heureFin|format_time('short') }}</td>
+                            <td><span class="pill statut-{{ r.statut.cle }}">{{ r.statut.value }}</span></td>
+                            <td class="text-end text-nowrap">
+                                {% if r.statut.cle == 'attente' %}
+                                    {% for decision in ['accepter', 'refuser'] %}
+                                        {% if decision == 'refuser' or (r.room.active and r.debut > date()) %}
+                                            <form class="d-inline" method="post" action="{{ path('admin_reservation_decision', {id: r.id, decision: decision, page: reservations.currentPageNumber}) }}">
+                                                <input type="hidden" name="_token" value="{{ csrf_token(decision ~ '-' ~ r.id) }}">
+                                                <button class="btn btn-sm {{ decision == 'accepter' ? 'btn-app' : 'btn-outline-danger' }}" type="submit">{{ decision|capitalize }}</button>
+                                            </form>
+                                        {% endif %}
+                                    {% endfor %}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="5" class="text-muted py-4 text-center">Aucune réservation pour le moment.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="d-flex justify-content-center mt-4">
+        {{ knp_pagination_render(reservations, '@KnpPaginator/Pagination/bootstrap_v5_pagination.html.twig') }}
+    </div>
+{% endblock %}

@@ -19,12 +19,22 @@ if ('room_booking_phase6_test' !== $em->getConnection()->fetchOne('SELECT DATABA
     throw new RuntimeException('Base de test incorrecte.');
 }
 
-$request = (new Reservation())->setRoom($em->find(Room::class, $argv[1]))
-    ->setDate(new DateTimeImmutable($argv[3]))
-    ->setHeureDebut(new DateTimeImmutable('09:00'))
-    ->setHeureFin(new DateTimeImmutable('10:00'));
+$service = $container->get(ReservationService::class);
 try {
-    $container->get(ReservationService::class)->demander($request, $em->find(User::class, $argv[2]));
+    if (isset($argv[4])) {
+        $reservation = $em->find(Reservation::class, $argv[4]);
+        match ($argv[3]) {
+            'accepter' => $service->accepter($reservation),
+            'refuser' => $service->refuser($reservation),
+            'annuler' => $service->annuler($reservation, $em->find(User::class, $argv[2])),
+        };
+    } else {
+        $request = (new Reservation())->setRoom($em->find(Room::class, $argv[1]))
+            ->setDate(new DateTimeImmutable($argv[3]))
+            ->setHeureDebut(new DateTimeImmutable('09:00'))
+            ->setHeureFin(new DateTimeImmutable('10:00'));
+        $service->demander($request, $em->find(User::class, $argv[2]));
+    }
     exit(1);
 } catch (ReservationException $exception) {
     echo $exception->getMessage();

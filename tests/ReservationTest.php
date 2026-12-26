@@ -192,16 +192,163 @@ final class ReservationTest extends WebTestCase
             $db->fetchOne('SELECT statut FROM reservations WHERE id = ?', [$r->getId()]));
     }
 
-    public function testConcurrentRequests(): void
+    private function assertStoredStatus(Reservation $r, Status $expected): void
+    {
+        self::assertSame($expected->value, $this->em->getConnection()->fetchOne(
+            'SELECT statut FROM reservations WHERE id = ?', [$r->getId()]
+        ));
+    }
+
+    public function testPersonalHistoryExcludesOtherUsers(): void
+    {
+        $mine = $this->existing();
+        $foreign = $this->slot('14:00', '15:00')->setUser($this->other);
+        $this->em->persist($foreign);
+        $this->em->flush();
+
+        $this->client->loginUser($this->owner);
+        $this->client->request('GET', '/reservations');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorCount(1, 'tbody tr');
+        self::assertSelectorExists('form[action="/reservations/'.$mine->getId().'/cancel"]');
+        self::assertSelectorTextNotContains('tbody', '14:00');
+    }
+
+    private function loginAdmin(): void
+    {
+        $this->other->setRoles(['ROLE_ADMIN']);
+        $this->em->flush();
+        $this->client->loginUser($this->other);
+    }
+
+    public function testAdminPagination(): void
+    {
+        $this->loginAdmin();
+        $first = $this->existing(Status::Refusee);
+        for ($i = 0; $i < 10; ++$i) {
+            $this->existing(Status::Annulee);
+        }
+        $this->client->request('GET', '/admin/reservations');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorCount(10, 'tbody tr');
+        self::assertSelectorNotExists('tbody form');
+        $this->client->request('GET', '/admin/reservations?page=2');
+        self::assertSelectorTextContains('tbody', $first->getUser()->getEmail());
+        self::assertSelectorTextContains('tbody', 'Refusée');
+    }
+
+    public static function decisions(): iterable
+    {
+        yield 'acceptation' => ['accepter', 'valid', Status::Acceptee];
+        yield 'refus' => ['refuser', 'valid', Status::Refusee];
+        yield 'jeton invalide' => ['accepter', 'csrf', Status::EnAttente];
+        yield 'jeton de l’autre action' => ['refuser', 'wrong', Status::EnAttente];
+        yield 'déjà acceptée' => ['refuser', 'processed', Status::Acceptee];
+        yield 'déjà refusée' => ['accepter', 'processed', Status::Refusee];
+        yield 'annulée' => ['accepter', 'processed', Status::Annulee];
+        yield 'salle inactive' => ['accepter', 'inactive', Status::EnAttente];
+        yield 'refus salle inactive' => ['refuser', 'inactive', Status::Refusee];
+        yield 'passée' => ['accepter', 'past', Status::EnAttente];
+        yield 'refus passé' => ['refuser', 'past', Status::Refusee];
+        yield 'conflit' => ['accepter', 'conflict', Status::EnAttente];
+    }
+
+    #[DataProvider('decisions')]
+    public function testAdminDecision(string $action, string $case, Status $expected): void
+    {
+        $r = $this->existing();
+        $this->loginAdmin();
+        $page = $this->client->request('GET', '/admin/reservations');
+        self::assertResponseIsSuccessful();
+        $url = '/admin/reservations/'.$r->getId().'/';
+        $form = $page->filter('form[action^="'.$url.('wrong' === $case ? 'accepter' : $action).'"]')->form();
+        $values = $form->getValues();
+        $db = $this->em->getConnection();
+        // Change the database after rendering a valid form to simulate stale submissions.
+        switch ($case) {
+            case 'csrf':
+                $values['_token'] = 'invalid';
+                break;
+            case 'processed':
+                $db->update('reservations', ['statut' => $expected->value], ['id' => $r->getId()]);
+                break;
+            case 'inactive':
+                $db->update('rooms', ['active' => 0], ['id' => $this->room->getId()]);
+                break;
+            case 'past':
+                $db->update('reservations', ['date' => (new \DateTimeImmutable('yesterday'))->format('Y-m-d')], ['id' => $r->getId()]);
+                break;
+            case 'conflict':
+                $this->existing(Status::Acceptee);
+                break;
+        }
+
+        $this->client->request('POST', $url.$action, $values);
+        if (in_array($case, ['csrf', 'wrong'], true)) {
+            self::assertResponseStatusCodeSame(403);
+        } else {
+            self::assertResponseRedirects('/admin/reservations?page=1');
+            $result = $this->client->followRedirect();
+            self::assertStringContainsString(match (true) {
+                'processed' === $case => 'plus en attente',
+                'refuser' === $action => 'Réservation refusée',
+                'past' === $case => 'dans le passé',
+                'inactive' === $case => 'salle désactivée',
+                'conflict' === $case => 'bloque ce créneau',
+                default => 'Réservation acceptée',
+            }, $result->text());
+        }
+        $this->assertStoredStatus($r, $expected);
+    }
+
+    public function testAdminAccessAndMethods(): void
+    {
+        $r = $this->existing();
+        $base = '/admin/reservations';
+        $url = $base.'/'.$r->getId();
+        $routes = [['GET', $base], ['POST', $url.'/accepter'], ['POST', $url.'/refuser']];
+        foreach ($routes as [$method, $path]) {
+            $this->client->request($method, $path);
+            self::assertResponseRedirects('http://localhost/login');
+        }
+        $this->client->loginUser($this->owner);
+        foreach ($routes as [$method, $path]) {
+            $this->client->request($method, $path);
+            self::assertResponseStatusCodeSame(403);
+        }
+        $this->client->request('GET', $url.'/accepter');
+        self::assertResponseStatusCodeSame(405);
+        $this->assertStoredStatus($r, Status::EnAttente);
+    }
+
+    public static function races(): iterable
+    {
+        yield 'double demande' => ['demander', Status::EnAttente, 'déjà réservée'];
+        yield 'annulation puis acceptation' => ['accepter', Status::Annulee, 'plus en attente'];
+        yield 'annulation puis refus' => ['refuser', Status::Annulee, 'plus en attente'];
+        yield 'refus puis annulation' => ['annuler', Status::Refusee, 'ne peut plus être annulée'];
+    }
+
+    #[DataProvider('races')]
+    public function testConcurrentRequests(string $second, Status $expected, string $reason): void
     {
         $db = $this->em->getConnection();
-        $first = $this->slot();
-        $worker = new Process([PHP_BINARY, __DIR__.'/concurrent-request.php',
-            $this->room->getId(), $this->other->getId(), $first->getDate()->format('Y-m-d')]);
+        $creating = 'demander' === $second;
+        $first = $creating ? $this->slot() : $this->existing();
+        $args = $creating
+            ? [$this->other->getId(), $first->getDate()->format('Y-m-d')]
+            : [$this->owner->getId(), $second, $first->getId()];
+        $worker = new Process([PHP_BINARY, __DIR__.'/concurrent-request.php', $this->room->getId(), ...$args]);
         // Keep the first service call uncommitted until InnoDB confirms contention.
         $db->beginTransaction();
         try {
-            $this->service->demander($first, $this->owner);
+            if ($creating) {
+                $this->service->demander($first, $this->owner);
+            } elseif ('annuler' === $second) {
+                $this->service->refuser($first);
+            } else {
+                $this->service->annuler($first, $this->owner);
+            }
             $worker->start();
             $deadline = microtime(true) + 15;
             while (!$db->fetchOne("SELECT COUNT(*) FROM information_schema.PROCESSLIST
@@ -215,7 +362,8 @@ final class ReservationTest extends WebTestCase
             }
             $db->commit();
             self::assertSame(0, $worker->wait(), $worker->getErrorOutput());
-            self::assertStringContainsString('déjà réservée', $worker->getOutput());
+            self::assertStringContainsString($reason, $worker->getOutput());
+            $this->assertStoredStatus($first, $expected);
             self::assertSame(1, $this->em->getRepository(Reservation::class)->count(['room' => $this->room]));
         } finally {
             $worker->stop(1);

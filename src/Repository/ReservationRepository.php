@@ -36,13 +36,19 @@ class ReservationRepository extends ServiceEntityRepository
         \DateTimeImmutable $date,
         \DateTimeImmutable $heureDebut,
         \DateTimeImmutable $heureFin,
+        ?Reservation $exclure = null,
     ): ?Reservation {
         $statutsBloquants = array_map(
             static fn (StatutReservation $statut): string => $statut->value,
             StatutReservation::bloquants(),
         );
 
-        return $this->createQueryBuilder('r')
+        $query = $this->createQueryBuilder('r');
+        if (null !== $exclure) {
+            $query->andWhere('r.id <> :id')->setParameter('id', $exclure->getId());
+        }
+
+        return $query
             ->andWhere('r.room = :room')
             ->andWhere('r.date = :date')
             ->andWhere('r.statut IN (:statuts)')
@@ -58,6 +64,17 @@ class ReservationRepository extends ServiceEntityRepository
             ->setMaxResults(1)
             ->getQuery()
             ->getOneOrNullResult();
+    }
+
+    public function queryToutes(): Query
+    {
+        return $this->createQueryBuilder('r')
+            ->addSelect('room', 'u')
+            ->innerJoin('r.room', 'room')
+            ->innerJoin('r.user', 'u')
+            ->orderBy('r.createdAt', 'DESC')
+            ->addOrderBy('r.id', 'DESC')
+            ->getQuery();
     }
 
     /**
