@@ -71,6 +71,47 @@ final class ReservationTest extends WebTestCase
         return $r;
     }
 
+    private function assertRejectedWithoutSaving(Reservation $request, string $reason): void
+    {
+        try {
+            $this->service->demander($request, $this->owner);
+            self::fail('La demande aurait dû être refusée.');
+        } catch (ReservationException $e) {
+            self::assertStringContainsString($reason, $e->getMessage());
+        }
+
+        self::assertSame(0, $this->em->getRepository(Reservation::class)->count(['room' => $this->room]));
+    }
+
+    public function testPastDate(): void
+    {
+        $request = $this->slot()->setDate(new \DateTimeImmutable('yesterday'));
+        $this->assertRejectedWithoutSaving($request, 'La date ne peut pas être dans le passé');
+    }
+
+    public function testStartAlreadyPassedToday(): void
+    {
+        $request = $this->slot('00:00', '23:59')->setDate(new \DateTimeImmutable('today'));
+        $this->assertRejectedWithoutSaving($request, 'L’heure de début est déjà passée');
+    }
+
+    public function testEndEqualsStart(): void
+    {
+        $this->assertRejectedWithoutSaving($this->slot('09:00', '09:00'), 'L’heure de fin doit être postérieure');
+    }
+
+    public function testEndBeforeStart(): void
+    {
+        $this->assertRejectedWithoutSaving($this->slot('09:00', '08:59'), 'L’heure de fin doit être postérieure');
+    }
+
+    public function testInactiveRoom(): void
+    {
+        $this->room->setActive(false);
+        $this->em->flush();
+        $this->assertRejectedWithoutSaving($this->slot(), 'pas disponible à la réservation');
+    }
+
     public static function slots(): iterable
     {
         yield 'identique' => [Status::EnAttente, '09:00', '10:00', true];
