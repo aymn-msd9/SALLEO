@@ -1,0 +1,31 @@
+<?php
+
+use App\Entity\Reservation;
+use App\Entity\Room;
+use App\Entity\User;
+use App\Exception\ReservationException;
+use App\Kernel;
+use App\Service\ReservationService;
+use Doctrine\ORM\EntityManagerInterface;
+
+$_SERVER['APP_ENV'] = 'test';
+require __DIR__.'/bootstrap.php';
+
+$kernel = new Kernel('test', (bool) $_SERVER['APP_DEBUG']);
+$kernel->boot();
+$container = $kernel->getContainer()->get('test.service_container');
+$em = $container->get(EntityManagerInterface::class);
+if ('room_booking_phase6_test' !== $em->getConnection()->fetchOne('SELECT DATABASE()')) {
+    throw new RuntimeException('Base de test incorrecte.');
+}
+
+$request = (new Reservation())->setRoom($em->find(Room::class, $argv[1]))
+    ->setDate(new DateTimeImmutable($argv[3]))
+    ->setHeureDebut(new DateTimeImmutable('09:00'))
+    ->setHeureFin(new DateTimeImmutable('10:00'));
+try {
+    $container->get(ReservationService::class)->demander($request, $em->find(User::class, $argv[2]));
+    exit(1);
+} catch (ReservationException $exception) {
+    echo $exception->getMessage();
+}
