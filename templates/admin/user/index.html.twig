@@ -1,0 +1,60 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des utilisateurs{% endblock %}
+
+{% block body %}
+    <a href="{{ path('admin_dashboard') }}" class="text-decoration-none small">← Administration</a>
+    <h1 class="h3 mt-1 mb-1">Gestion des utilisateurs</h1>
+    <p class="text-muted mb-4">Seuls les comptes sans réservation peuvent être supprimés, quel que soit le statut des réservations.</p>
+
+    <div class="panneau p-0 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-salles align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Utilisateur</th>
+                        <th scope="col">Rôle</th>
+                        <th scope="col">Inscription</th>
+                        <th scope="col">Réservations</th>
+                        <th scope="col" class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                        {% set admin = 'ROLE_ADMIN' in user.roles %}
+                        <tr>
+                            <td>
+                                <strong>{{ user.prenom }} {{ user.nom }}</strong>
+                                <small class="d-block text-muted">{{ user.email }}</small>
+                            </td>
+                            <td>{{ admin ? 'Administrateur' : 'Utilisateur' }}</td>
+                            <td>{{ user.createdAt|format_date('medium') }}</td>
+                            <td>{{ user.total }}</td>
+                            <td class="text-end">
+                                {% if user.id == app.user.id %}
+                                    <span class="text-muted small">Votre compte</span>
+                                {% else %}
+                                    {% set actions = admin ? {retrograder: 'Rétrograder'} : {promouvoir: 'Promouvoir'} %}
+                                    {% if user.total == 0 %}
+                                        {% set actions = actions|merge({supprimer: 'Supprimer'}) %}
+                                    {% endif %}
+                                    {% for action, label in actions %}
+                                        <form method="post" class="d-inline"
+                                              action="{{ path('admin_user_action', {id: user.id, action: action, page: users.currentPageNumber}) }}"
+                                              {% if action == 'supprimer' %}data-turbo="false" onsubmit="return confirm('Supprimer définitivement ce compte ?');"{% endif %}>
+                                            <input type="hidden" name="_token" value="{{ csrf_token('user-' ~ action ~ '-' ~ user.id) }}">
+                                            <button type="submit" class="btn btn-sm {{ action == 'supprimer' ? 'btn-outline-danger' : 'btn-outline-app' }}">{{ label }}</button>
+                                        </form>
+                                    {% endfor %}
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="d-flex justify-content-center mt-4">
+        {{ knp_pagination_render(users, '@KnpPaginator/Pagination/bootstrap_v5_pagination.html.twig') }}
+    </div>
+{% endblock %}
