@@ -1,0 +1,27 @@
+{% extends 'base.html.twig' %}
+{% block title %}Détail de la réservation{% endblock %}
+{% block body %}
+    <a class="text-decoration-none small" href="{{ path('app_reservation_index') }}">← Mes réservations</a>
+    <section class="panneau mt-3">
+        {% include 'payment/_summary.html.twig' with {titre: 'Détail de la réservation'} %}
+        {% if motif %}
+            <p class="mb-0">{{ motif }}</p>
+        {% else %}
+            <p>Non payé · Tarif de démonstration de 100 MAD par heure.</p>
+            <a class="btn btn-app" href="{{ path('app_payment', {id: reservation.id}) }}">Simuler le paiement</a>
+        {% endif %}
+    </section>
+    <h2 class="h5 mt-4 mb-3">Historique des simulations</h2>
+    {% for tentative in historique %}
+        {% set succes = tentative.statut == enum('App\\Enum\\StatutPaiement').Reussi %}
+        <div class="panneau d-flex gap-3 flex-wrap align-items-center mb-2">
+            <strong>{{ tentative.statut.value }}</strong>
+            <span>{{ tentative.createdAt|format_datetime('medium', 'short') }}</span>
+            <span>{{ tentative.modePaiement.value }}</span>
+            <span>{{ tentative.montant|format_currency('MAD', locale='fr') }}</span>
+            <a class="ms-auto" href="{{ path('app_payment_result', {id: tentative.id}) }}">{{ succes ? 'Voir le reçu' : 'Voir le résultat' }}</a>
+        </div>
+    {% else %}
+        <p class="text-muted">Aucune tentative de paiement.</p>
+    {% endfor %}
+{% endblock %}

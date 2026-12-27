@@ -6,6 +6,7 @@ use App\Entity\Reservation;
 use App\Entity\User;
 use App\Enum\StatutReservation;
 use App\Exception\ReservationException;
+use App\Repository\PaymentRepository;
 use App\Repository\ReservationRepository;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
@@ -15,6 +16,7 @@ final class ReservationService
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly ReservationRepository $reservationRepository,
+        private readonly PaymentRepository $payments,
     ) {
     }
 
@@ -96,10 +98,8 @@ final class ReservationService
     private function changerStatut(Reservation $reservation, StatutReservation $cible, ?User $user = null): void
     {
         $this->entityManager->getConnection()->transactional(function () use ($reservation, $cible, $user): void {
-            // Same order as creation: serialize by room before touching a reservation.
+            $this->reservationRepository->verrouiller($reservation);
             $room = $reservation->getRoom();
-            $this->entityManager->refresh($room, LockMode::PESSIMISTIC_WRITE);
-            $this->entityManager->refresh($reservation, LockMode::PESSIMISTIC_WRITE);
 
             if (StatutReservation::Annulee === $cible) {
                 $this->verifierAnnulation($reservation, $user);
@@ -131,6 +131,10 @@ final class ReservationService
 
         if (!$reservation->getStatut()->estBloquant()) {
             throw new ReservationException('Cette réservation ne peut plus être annulée.');
+        }
+
+        if ($this->payments->estPayee($reservation)) {
+            throw new ReservationException('Une réservation payée ne peut pas être annulée. Aucun remboursement simulé n’est prévu.');
         }
 
         if ($this->debutDe($reservation) <= new \DateTimeImmutable()) {

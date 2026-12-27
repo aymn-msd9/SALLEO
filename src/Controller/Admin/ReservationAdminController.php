@@ -4,6 +4,7 @@ namespace App\Controller\Admin;
 
 use App\Entity\Reservation;
 use App\Exception\ReservationException;
+use App\Repository\PaymentRepository;
 use App\Repository\ReservationRepository;
 use App\Service\ReservationNotifier;
 use App\Service\ReservationService;
@@ -19,10 +20,17 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 final class ReservationAdminController extends AbstractController
 {
     #[Route('', name: 'admin_reservation_index', methods: ['GET'])]
-    public function index(Request $request, ReservationRepository $repository, PaginatorInterface $paginator): Response
-    {
+    public function index(
+        Request $request,
+        ReservationRepository $repository,
+        PaymentRepository $payments,
+        PaginatorInterface $paginator,
+    ): Response {
+        $reservations = $paginator->paginate($repository->queryToutes(), $request->query->getInt('page', 1), 10);
+
         return $this->render('admin/reservation/index.html.twig', [
-            'reservations' => $paginator->paginate($repository->queryToutes(), $request->query->getInt('page', 1), 10),
+            'reservations' => $reservations,
+            'paiements' => $payments->derniersStatuts($reservations),
         ]);
     }
 

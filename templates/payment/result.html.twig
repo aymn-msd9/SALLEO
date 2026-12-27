@@ -1,0 +1,27 @@
+{% extends 'base.html.twig' %}
+{% block title %}Résultat de la simulation{% endblock %}
+{% block body %}
+    {% set succes = payment.statut == enum('App\\Enum\\StatutPaiement').Reussi %}
+    <section class="panneau mx-auto" style="max-width: 46rem">
+        {% include 'payment/_summary.html.twig' with {titre: succes ? 'Reçu de démonstration' : 'Résultat de la simulation', montant: payment.montant} %}
+        <dl>
+            <dt>Résultat</dt>
+            <dd class="fw-semibold {{ succes ? 'text-success' : 'text-danger' }}">{{ payment.statut.value }}</dd>
+            <dt>Mode de paiement</dt>
+            <dd>{{ payment.modePaiement.value }}</dd>
+            <dt>Date de la simulation</dt>
+            <dd>{{ payment.createdAt|format_datetime('long', 'short') }}</dd>
+            <dt>Référence</dt>
+            <dd class="text-break">{{ payment.referenceSimulation }}</dd>
+        </dl>
+        <p>{{ succes ? 'Payé (simulation). Ce reçu est fictif et sans valeur bancaire.' : 'Cette tentative n’a entraîné aucun paiement.' }}</p>
+        <div class="d-flex flex-wrap gap-2 d-print-none">
+            {% if succes %}
+                <button class="btn btn-app" onclick="window.print()">Imprimer le reçu</button>
+            {% elseif reessayer %}
+                <a class="btn btn-app" href="{{ path('app_payment', {id: reservation.id}) }}">Réessayer</a>
+            {% endif %}
+            <a class="btn btn-outline-app" href="{{ path('app_reservation_show', {id: reservation.id}) }}">Détail de la réservation</a>
+        </div>
+    </section>
+{% endblock %}

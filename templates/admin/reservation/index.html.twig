@@ -15,6 +15,7 @@
                         <th scope="col">Demandeur</th>
                         <th scope="col">Date et horaire</th>
                         <th scope="col">Statut</th>
+                        <th scope="col">Paiement simulé</th>
                         <th scope="col" class="text-end">Actions</th>
                     </tr>
                 </thead>
@@ -28,6 +29,7 @@
                             <td>{{ r.user.prenom }} {{ r.user.nom }}<small class="d-block text-muted">{{ r.user.email }}</small></td>
                             <td>{{ r.date|format_date('long') }}<br>{{ r.heureDebut|format_time('short') }} à {{ r.heureFin|format_time('short') }}</td>
                             <td><span class="pill statut-{{ r.statut.cle }}">{{ r.statut.value }}</span></td>
+                            <td>{% include 'payment/_status.html.twig' with {statut: paiements[r.id] ?? null, reservation: r} only %}</td>
                             <td class="text-end text-nowrap">
                                 {% if r.statut.cle == 'attente' %}
                                     {% for decision in ['accepter', 'refuser'] %}
@@ -44,7 +46,7 @@
                             </td>
                         </tr>
                     {% else %}
-                        <tr><td colspan="5" class="text-muted py-4 text-center">Aucune réservation pour le moment.</td></tr>
+                        <tr><td colspan="6" class="text-muted py-4 text-center">Aucune réservation pour le moment.</td></tr>
                     {% endfor %}
                 </tbody>
             </table>

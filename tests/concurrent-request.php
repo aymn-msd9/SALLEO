@@ -3,8 +3,11 @@
 use App\Entity\Reservation;
 use App\Entity\Room;
 use App\Entity\User;
+use App\Enum\ModePaiement;
+use App\Enum\StatutPaiement;
 use App\Exception\ReservationException;
 use App\Kernel;
+use App\Service\PaymentService;
 use App\Service\ReservationService;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -24,6 +27,10 @@ try {
     if (isset($argv[4])) {
         $reservation = $em->find(Reservation::class, $argv[4]);
         match ($argv[3]) {
+            'payer' => $container->get(PaymentService::class)->simuler(
+                $reservation, $em->find(User::class, $argv[2]), bin2hex(random_bytes(16)),
+                ModePaiement::SurPlace, StatutPaiement::Reussi,
+            ),
             'accepter' => $service->accepter($reservation),
             'refuser' => $service->refuser($reservation),
             'annuler' => $service->annuler($reservation, $em->find(User::class, $argv[2])),
@@ -36,6 +43,6 @@ try {
         $service->demander($request, $em->find(User::class, $argv[2]));
     }
     exit(1);
-} catch (ReservationException $exception) {
+} catch (ReservationException|DomainException $exception) {
     echo $exception->getMessage();
 }

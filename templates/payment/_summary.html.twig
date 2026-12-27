@@ -1,0 +1,13 @@
+<p class="pill statut-attente mb-3">Simulation — Aucun paiement réel</p>
+<h1 class="h3 mb-3">{{ titre }}</h1>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <strong>{{ reservation.room.nom }}</strong>
+        <div>{{ reservation.date|format_date('long') }} de {{ reservation.heureDebut|format_time('short') }} à {{ reservation.heureFin|format_time('short') }}</div>
+        <span class="text-muted">Réservation n° {{ reservation.id }} · {{ reservation.statut.value }}</span>
+    </div>
+    <div class="text-end">
+        <div class="small text-muted">Montant fictif</div>
+        <strong class="h4">{{ montant|format_currency('MAD', locale='fr') }}</strong>
+    </div>
+</div>

@@ -6,6 +6,7 @@ use App\Entity\Reservation;
 use App\Entity\User;
 use App\Exception\ReservationException;
 use App\Form\ReservationType;
+use App\Repository\PaymentRepository;
 use App\Repository\ReservationRepository;
 use App\Repository\RoomRepository;
 use App\Service\ReservationNotifier;
@@ -29,6 +30,7 @@ final class ReservationController extends AbstractController
     public function index(
         Request $request,
         ReservationRepository $reservationRepository,
+        PaymentRepository $payments,
         PaginatorInterface $paginator,
     ): Response {
         /** @var User $user */
@@ -42,6 +44,7 @@ final class ReservationController extends AbstractController
 
         return $this->render('reservation/index.html.twig', [
             'reservations' => $reservations,
+            'paiements' => $payments->derniersStatuts($reservations),
         ]);
     }
 

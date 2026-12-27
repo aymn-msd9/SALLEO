@@ -1,0 +1,9 @@
+{% if statut == enum('App\\Enum\\StatutPaiement').Reussi %}
+    <span class="pill statut-acceptee">Payé (simulation)</span>
+{% elseif statut %}
+    Non payé · {{ statut.value }}
+{% elseif reservation.statut == enum('App\\Enum\\StatutReservation').Acceptee %}
+    Non payé
+{% else %}
+    —
+{% endif %}

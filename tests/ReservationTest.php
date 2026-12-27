@@ -3,78 +3,20 @@
 namespace App\Tests;
 
 use App\Entity\Reservation;
-use App\Entity\Room;
-use App\Entity\User;
+use App\Enum\ModePaiement;
+use App\Enum\StatutPaiement;
 use App\Enum\StatutReservation as Status;
 use App\Exception\ReservationException;
 use App\Service\ReservationNotifier;
-use App\Service\ReservationService;
-use Doctrine\ORM\EntityManagerInterface;
+use App\Service\PaymentService;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Log\LoggerInterface;
-use Symfony\Bundle\FrameworkBundle\KernelBrowser;
-use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Process\Process;
 use Symfony\Component\Mailer\Exception\TransportException;
 use Symfony\Component\Mailer\MailerInterface;
 
-final class ReservationTest extends WebTestCase
+final class ReservationTest extends ReservationWebTestCase
 {
-    private KernelBrowser $client;
-    private EntityManagerInterface $em;
-    private ReservationService $service;
-    private Room $room;
-    private User $owner;
-    private User $other;
-
-    protected function setUp(): void
-    {
-        $this->client = self::createClient();
-        $this->em = self::getContainer()->get(EntityManagerInterface::class);
-        $this->service = self::getContainer()->get(ReservationService::class);
-        self::assertSame('room_booking_phase6_test', $this->em->getConnection()->fetchOne('SELECT DATABASE()'));
-
-        $this->room = (new Room())->setNom('PHPUnit')->setCapacite(10);
-        $this->em->persist($this->room);
-        foreach (['owner', 'other'] as $name) {
-            $this->$name = (new User())->setNom($name)->setPrenom('Test')
-                ->setEmail(bin2hex(random_bytes(10)).'@example.test')->setPassword('!');
-            $this->em->persist($this->$name);
-        }
-        $this->em->flush();
-    }
-
-    protected function tearDown(): void
-    {
-        try {
-            if (isset($this->room) && null !== $this->room->getId()) {
-                $db = $this->em->getConnection();
-                $db->delete('reservations', ['room_id' => $this->room->getId()]);
-                $db->delete('rooms', ['id' => $this->room->getId()]);
-                foreach ([$this->owner, $this->other] as $user) {
-                    $db->delete('users', ['id' => $user->getId()]);
-                }
-            }
-        } finally {
-            parent::tearDown();
-        }
-    }
-
-    private function slot(string $start = '09:00', string $end = '10:00'): Reservation
-    {
-        return (new Reservation())->setRoom($this->room)->setDate(new \DateTimeImmutable('+2 days'))
-            ->setHeureDebut(new \DateTimeImmutable($start))->setHeureFin(new \DateTimeImmutable($end));
-    }
-
-    private function existing(Status $status = Status::EnAttente): Reservation
-    {
-        $r = $this->slot()->setUser($this->owner)->setStatut($status);
-        $this->em->persist($r);
-        $this->em->flush();
-
-        return $r;
-    }
-
     private function assertRejectedWithoutSaving(Reservation $request, string $reason): void
     {
         try {
@@ -423,14 +365,17 @@ final class ReservationTest extends WebTestCase
         yield 'annulation puis acceptation' => ['accepter', Status::Annulee, 'plus en attente'];
         yield 'annulation puis refus' => ['refuser', Status::Annulee, 'plus en attente'];
         yield 'refus puis annulation' => ['annuler', Status::Refusee, 'ne peut plus être annulée'];
+        yield 'double paiement' => ['payer', Status::Acceptee, 'déjà payée', 'payer'];
+        yield 'paiement puis annulation' => ['annuler', Status::Acceptee, 'remboursement', 'payer'];
+        yield 'annulation puis paiement' => ['payer', Status::Annulee, 'réservation acceptée', 'annuler'];
     }
 
     #[DataProvider('races')]
-    public function testConcurrentRequests(string $second, Status $expected, string $reason): void
+    public function testConcurrentRequests(string $second, Status $expected, string $reason, ?string $initial = null): void
     {
         $db = $this->em->getConnection();
         $creating = 'demander' === $second;
-        $first = $creating ? $this->slot() : $this->existing();
+        $first = $creating ? $this->slot() : $this->existing($initial ? Status::Acceptee : Status::EnAttente);
         $args = $creating
             ? [$this->other->getId(), $first->getDate()->format('Y-m-d')]
             : [$this->owner->getId(), $second, $first->getId()];
@@ -440,6 +385,10 @@ final class ReservationTest extends WebTestCase
         try {
             if ($creating) {
                 $this->service->demander($first, $this->owner);
+            } elseif ('payer' === $initial) {
+                self::getContainer()->get(PaymentService::class)->simuler(
+                    $first, $this->owner, bin2hex(random_bytes(16)), ModePaiement::Carte, StatutPaiement::Reussi,
+                );
             } elseif ('annuler' === $second) {
                 $this->service->refuser($first);
             } else {
@@ -460,6 +409,11 @@ final class ReservationTest extends WebTestCase
             self::assertSame(0, $worker->wait(), $worker->getErrorOutput());
             self::assertStringContainsString($reason, $worker->getOutput());
             $this->assertStoredStatus($first, $expected);
+            if ($initial) {
+                self::assertSame('payer' === $initial ? 1 : 0, (int) $db->fetchOne(
+                    'SELECT COUNT(*) FROM payments WHERE reservation_id = ?', [$first->getId()]
+                ));
+            }
             self::assertSame(1, $this->em->getRepository(Reservation::class)->count(['room' => $this->room]));
         } finally {
             $worker->stop(1);

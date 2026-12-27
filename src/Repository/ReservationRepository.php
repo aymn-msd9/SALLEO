@@ -7,6 +7,7 @@ use App\Entity\Room;
 use App\Entity\User;
 use App\Enum\StatutReservation;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\LockMode;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Query;
 use Doctrine\Persistence\ManagerRegistry;
@@ -19,6 +20,14 @@ class ReservationRepository extends ServiceEntityRepository
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Reservation::class);
+    }
+
+    /** Inside a transaction, always lock the room before the reservation. */
+    public function verrouiller(Reservation $reservation): void
+    {
+        $em = $this->getEntityManager();
+        $em->refresh($reservation->getRoom(), LockMode::PESSIMISTIC_WRITE);
+        $em->refresh($reservation, LockMode::PESSIMISTIC_WRITE);
     }
 
     /** @return array<string, int> */

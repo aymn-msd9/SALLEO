@@ -21,6 +21,7 @@
                             <th scope="col">Date</th>
                             <th scope="col">Horaire</th>
                             <th scope="col">Statut</th>
+                            <th scope="col">Paiement simulé</th>
                             <th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th>
                         </tr>
                     </thead>
@@ -33,9 +34,11 @@
                                 <td>
                                     <span class="pill statut-{{ reservation.statut.cle }}">{{ reservation.statut.value }}</span>
                                 </td>
+                                {% set statut = paiements[reservation.id] ?? null %}
+                                <td>{% include 'payment/_status.html.twig' with {statut: statut, reservation: reservation} only %}</td>
                                 <td class="text-end">
-                                    {# Cancel button: only for a blocking status and a start in the future #}
-                                    {% if reservation.statut.estBloquant and reservation.debut > date() %}
+                                    <a class="btn btn-outline-app btn-sm" href="{{ path('app_reservation_show', {id: reservation.id}) }}">Détail</a>
+                                    {% if reservation.statut.estBloquant and reservation.debut > date() and statut != enum('App\\Enum\\StatutPaiement').Reussi %}
                                         <form method="post" action="{{ path('app_reservation_cancel', {id: reservation.id}) }}" class="d-inline"
                                               onsubmit="return confirm('Annuler cette réservation ?');">
                                             <input type="hidden" name="_token" value="{{ csrf_token('cancel-reservation-' ~ reservation.id) }}">
