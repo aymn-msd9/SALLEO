@@ -24,12 +24,26 @@ final class LoginTest extends TransactionalWebTestCase
         $this->client->clickLink('Mes réservations');
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('h1', 'Mes réservations');
-        $this->client->clickLink('Se déconnecter');
+        self::assertSelectorExists('nav form[action="/logout"][method="post"] input[name="_csrf_token"]');
+        $this->client->submitForm('Se déconnecter', [], 'POST', self::ORIGIN);
         self::assertResponseRedirects();
         $this->client->followRedirect();
         self::assertSelectorNotExists('nav a[href="/reservations"]');
         $this->client->request('GET', '/reservations');
         self::assertResponseRedirects('http://localhost/login');
+    }
+
+    public function testInvalidLogoutRequestsPreserveSession(): void
+    {
+        $this->client->loginUser($this->account());
+        $this->client->request('GET', '/logout');
+        self::assertResponseStatusCodeSame(405);
+        foreach ([[], ['_csrf_token' => 'invalid']] as $parameters) {
+            $this->client->request('POST', '/logout', $parameters, [], self::ORIGIN);
+            self::assertResponseStatusCodeSame(403);
+            $this->client->request('GET', '/reservations');
+            self::assertResponseIsSuccessful();
+        }
     }
 
     public function testWrongPasswordLeavesVisitorUnauthenticated(): void

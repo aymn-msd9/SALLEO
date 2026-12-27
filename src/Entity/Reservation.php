@@ -102,7 +102,7 @@ class Reservation
         return $this->date;
     }
 
-    public function setDate(\DateTimeImmutable $date): static
+    public function setDate(?\DateTimeImmutable $date): static
     {
         $this->date = $date;
 
@@ -114,7 +114,7 @@ class Reservation
         return $this->heureDebut;
     }
 
-    public function setHeureDebut(\DateTimeImmutable $heureDebut): static
+    public function setHeureDebut(?\DateTimeImmutable $heureDebut): static
     {
         $this->heureDebut = $heureDebut;
 

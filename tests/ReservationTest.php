@@ -197,6 +197,25 @@ final class ReservationTest extends ReservationWebTestCase
         }
     }
 
+    public function testEmptyRequestShowsFrenchErrorsWithoutSaving(): void
+    {
+        $this->client->loginUser($this->owner);
+        $this->client->request('GET', '/reservations/new');
+        $this->client->submitForm('Envoyer la demande', [
+            'reservation[room]' => '',
+            'reservation[date]' => '',
+            'reservation[heureDebut]' => '',
+            'reservation[heureFin]' => '',
+        ], 'POST', ['HTTP_ORIGIN' => 'http://localhost']);
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('main', 'Veuillez choisir une salle.');
+        self::assertSelectorTextContains('main', 'La date est obligatoire.');
+        self::assertSelectorTextContains('main', "L'heure de début est obligatoire.");
+        self::assertSelectorTextContains('main', "L'heure de fin est obligatoire.");
+        self::assertSame(0, $this->em->getRepository(Reservation::class)->count(['user' => $this->owner]));
+        self::assertEmailCount(0);
+    }
+
     public function testRequestAndConflictNotifications(): void
     {
         $this->client->loginUser($this->owner);

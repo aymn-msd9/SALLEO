@@ -21,7 +21,7 @@
         ]}
     ] %}
 
-    <section class="row align-items-center g-5">
+    <section class="row align-items-center gy-5 gx-lg-5">
         <div class="col-lg-5">
             <h1 class="accueil-titre">Trouvez une salle libre et réservez-la en quelques minutes.</h1>
             <p class="accueil-texte">
@@ -29,8 +29,12 @@
                 vérifie qu'aucun créneau ne se chevauche, puis transmet votre demande
                 à un administrateur.
             </p>
-            {# Les boutons « Voir les salles » et « Se connecter » seront ajoutés #}
-            {# quand leurs routes existeront (phases 4 et 5). #}
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-app" href="{{ path('app_room_index') }}">Voir les salles</a>
+                {% if not app.user %}
+                    <a class="btn btn-outline-app" href="{{ path('app_login') }}">Se connecter</a>
+                {% endif %}
+            </div>
         </div>
 
         <div class="col-lg-7">
@@ -67,7 +71,7 @@
         </div>
     </section>
 
-    <section class="row g-5 mt-4 pt-5">
+    <section class="row gy-5 gx-lg-5 mt-4 pt-5">
         <div class="col-lg-4">
             <h2 class="h3">Ce qui arrive à votre demande</h2>
             <p class="text-muted">

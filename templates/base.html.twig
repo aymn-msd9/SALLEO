@@ -64,7 +64,11 @@
                             <span class="navbar-text me-lg-2">{{ app.user.prenom }} {{ app.user.nom }}</span>
                         </li>
                         <li class="nav-item">
-                            <a class="btn btn-outline-light btn-sm" href="{{ path('app_logout') }}">Se déconnecter</a>
+                            <form method="post" action="{{ path('app_logout') }}">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}"
+                                       data-controller="csrf-protection">
+                                <button type="submit" class="btn btn-outline-light btn-sm">Se déconnecter</button>
+                            </form>
                         </li>
                     {% else %}
                         <li class="nav-item">
