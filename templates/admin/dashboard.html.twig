@@ -5,6 +5,50 @@
 {% block body %}
     <h1 class="h3 mb-4">Administration</h1>
 
+    <div class="row g-4 mb-4">
+        <div class="col-lg-5">
+            <section class="panneau h-100">
+                <h2 id="titre-statuts" class="h5 mb-1">Réservations par statut</h2>
+                <p class="text-muted small">Tout l’historique</p>
+                {% if total %}
+                    <div class="position-relative mb-3" style="height: 215px">
+                        {{ render_chart(statuts, {id: 'statuts', role: 'img', 'aria-labelledby': 'titre-statuts'}) }}
+                        <strong class="position-absolute top-50 start-50 translate-middle fs-3 pe-none">{{ total }}</strong>
+                    </div>
+                    <ul class="list-unstyled mb-0">
+                        {% for label in statuts.data.labels %}
+                            <li class="d-flex align-items-center gap-2 py-1">
+                                <span class="rounded-circle" style="width: .75rem; height: .75rem; background: {{ statuts.data.datasets[0].backgroundColor[loop.index0] }}"></span>
+                                {{ label }}
+                                <strong class="ms-auto">{{ statuts.data.datasets[0].data[loop.index0] }}</strong>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="mb-0">Aucune réservation enregistrée.</p>
+                {% endif %}
+            </section>
+        </div>
+        <div class="col-lg-7">
+            <section class="panneau h-100">
+                <h2 id="titre-occupation" class="h5 mb-1">Heures acceptées, {{ mois|format_date(pattern='MMMM yyyy', locale='fr') }}</h2>
+                <p class="text-muted small">Occupation par salle sur le mois entier, créneaux à venir inclus.</p>
+                {% if occupation %}
+                    <div class="position-relative" style="height: {{ max(350, salles|length * 28 + 60) }}px">
+                        {{ render_chart(occupation, {id: 'occupation', role: 'img', 'aria-labelledby': 'titre-occupation'}) }}
+                    </div>
+                    <ul class="visually-hidden">
+                        {% for salle in salles %}
+                            <li>{{ salle.nom }} : {{ salle.heures|format_number }} h</li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="mb-0">{{ salles ? 'Aucune réservation acceptée pour ce mois.' : 'Aucune salle enregistrée.' }}</p>
+                {% endif %}
+            </section>
+        </div>
+    </div>
+
     <div class="row g-4">
         <div class="col-md-6 col-lg-4">
             <div class="panneau h-100">

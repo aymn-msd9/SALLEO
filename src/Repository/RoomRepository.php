@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\Room;
+use App\Enum\StatutReservation;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\Query;
 use Doctrine\Persistence\ManagerRegistry;
@@ -15,6 +16,31 @@ class RoomRepository extends ServiceEntityRepository
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Room::class);
+    }
+
+    /** @return list<array{nom: string, heures: float}> */
+    public function heuresAccepteesParSalle(\DateTimeImmutable $mois): array
+    {
+        // MariaDB's TIME_TO_SEC lets us sum durations before converting to hours.
+        // Keep filters in the join so rooms with no matches still appear.
+        $rows = $this->getEntityManager()->getConnection()->fetchAllAssociative(
+            'SELECT s.nom, COALESCE(SUM(TIME_TO_SEC(r.heure_fin) - TIME_TO_SEC(r.heure_debut)), 0) AS secondes
+             FROM rooms s
+             LEFT JOIN reservations r ON r.room_id = s.id
+                AND r.statut = :statut AND r.date >= :debut AND r.date < :fin
+             GROUP BY s.id, s.nom
+             ORDER BY secondes DESC, s.nom, s.id',
+            [
+                'statut' => StatutReservation::Acceptee->value,
+                'debut' => $mois->format('Y-m-01'),
+                'fin' => $mois->modify('first day of next month')->format('Y-m-d'),
+            ],
+        );
+
+        return array_map(static fn (array $row): array => [
+            'nom' => $row['nom'],
+            'heures' => (float) $row['secondes'] / 3600,
+        ], $rows);
     }
 
     /**

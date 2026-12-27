@@ -21,6 +21,22 @@ class ReservationRepository extends ServiceEntityRepository
         parent::__construct($registry, Reservation::class);
     }
 
+    /** @return array<string, int> */
+    public function totauxParStatut(): array
+    {
+        $totaux = array_fill_keys(array_column(StatutReservation::cases(), 'value'), 0);
+        $rows = $this->createQueryBuilder('r')
+            ->select('r.statut, COUNT(r.id) AS total')
+            ->groupBy('r.statut')
+            ->getQuery()->getResult();
+
+        foreach ($rows as $row) {
+            $totaux[$row['statut']->value] = (int) $row['total'];
+        }
+
+        return $totaux;
+    }
+
     /**
      * Conflict detection (spec 4.4 and 7.3).
      *
