@@ -2,13 +2,49 @@
 
 namespace App\Tests;
 
-use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
-
-final class LoginTest extends WebTestCase
+final class LoginTest extends TransactionalWebTestCase
 {
+    private function login(string $password): void
+    {
+        $user = $this->account(password: 'Correct-test-123');
+        $this->client->request('GET', '/login');
+        self::assertResponseIsSuccessful();
+        $this->client->submitForm('Se connecter', [
+            '_username' => $user->getEmail(),
+            '_password' => $password,
+        ], 'POST', self::ORIGIN);
+    }
+
+    public function testLoginAndLogoutEndTheAuthenticatedSession(): void
+    {
+        $this->login('Correct-test-123');
+        self::assertResponseRedirects();
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('nav', 'Alice Test');
+        $this->client->clickLink('Mes réservations');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('h1', 'Mes réservations');
+        $this->client->clickLink('Se déconnecter');
+        self::assertResponseRedirects();
+        $this->client->followRedirect();
+        self::assertSelectorNotExists('nav a[href="/reservations"]');
+        $this->client->request('GET', '/reservations');
+        self::assertResponseRedirects('http://localhost/login');
+    }
+
+    public function testWrongPasswordLeavesVisitorUnauthenticated(): void
+    {
+        $this->login('Incorrect-test-123');
+        self::assertResponseRedirects('/login');
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('.alert-danger', 'Identifiants invalides');
+        $this->client->request('GET', '/reservations');
+        self::assertResponseRedirects('http://localhost/login');
+    }
+
     public function testLoginLoadsCsrfControllerAndRejectsInvalidToken(): void
     {
-        $client = self::createClient();
+        $client = $this->client;
         $client->request('GET', '/login');
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('form input[name="_csrf_token"][data-controller~="csrf-protection"]');

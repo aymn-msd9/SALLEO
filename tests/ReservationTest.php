@@ -3,6 +3,7 @@
 namespace App\Tests;
 
 use App\Entity\Reservation;
+use App\Entity\Room;
 use App\Enum\ModePaiement;
 use App\Enum\StatutPaiement;
 use App\Enum\StatutReservation as Status;
@@ -224,27 +225,60 @@ final class ReservationTest extends ReservationWebTestCase
         self::assertSame(2.0, $smtp->getStream()->getTimeout());
     }
 
-    public function testMailFailureAfterCommit(): void
+    public function testSameSlotInAnotherRoomOrOnAnotherDate(): void
+    {
+        $db = $this->em->getConnection();
+        $db->beginTransaction();
+        try {
+            $this->existing(Status::Acceptee);
+            $second = (new Room())->setNom('Autre salle')->setCapacite(15);
+            $this->em->persist($second);
+            $this->em->flush();
+            $requests = [
+                $this->slot()->setRoom($second),
+                $this->slot()->setDate(new \DateTimeImmutable('+3 days')),
+            ];
+            foreach ($requests as $request) {
+                $this->service->demander($request, $this->other);
+                $this->assertStoredStatus($request, Status::EnAttente);
+                self::assertSame(1, $db->fetchOne(
+                    'SELECT COUNT(*) FROM reservations WHERE id = ? AND room_id = ? AND date = ?',
+                    [$request->getId(), $request->getRoom()->getId(), $request->getDate()->format('Y-m-d')],
+                ));
+            }
+        } finally {
+            $db->rollBack();
+        }
+    }
+
+    public static function mailFailures(): iterable
+    {
+        yield 'acceptation' => ['accepter', Status::Acceptee];
+        yield 'refus' => ['refuser', Status::Refusee];
+    }
+
+    #[DataProvider('mailFailures')]
+    public function testMailFailureAfterCommit(string $action, Status $expected): void
     {
         $r = $this->existing();
         $this->loginAdmin();
         $this->client->disableReboot();
         $page = $this->client->request('GET', '/admin/reservations');
         $mailer = $this->createMock(MailerInterface::class);
-        $mailer->expects(self::once())->method('send')->willReturnCallback(function () use ($r): void {
+        $mailer->expects(self::once())->method('send')->willReturnCallback(function () use ($r, $expected): void {
             self::assertFalse($this->em->getConnection()->isTransactionActive());
-            $this->assertStoredStatus($r, Status::Acceptee);
+            $this->assertStoredStatus($r, $expected);
             throw new TransportException('SMTP indisponible');
         });
         $logger = $this->createMock(LoggerInterface::class);
         $logger->expects(self::once())->method('error')->with('Échec de notification de réservation.', [
-            'reservation_id' => $r->getId(), 'statut' => 'Acceptée', 'erreur' => TransportException::class,
+            'reservation_id' => $r->getId(), 'statut' => $expected->value, 'erreur' => TransportException::class,
         ]);
         self::getContainer()->set(ReservationNotifier::class, new ReservationNotifier($mailer, $logger));
-        $form = $page->filter('form[action^="/admin/reservations/'.$r->getId().'/accepter"]')->form();
+        $form = $page->filter('form[action^="/admin/reservations/'.$r->getId().'/'.$action.'"]')->form();
         $this->client->submit($form);
         self::assertResponseRedirects();
-        $this->assertStoredStatus($r, Status::Acceptee);
+        $this->assertStoredStatus($r, $expected);
     }
 
     private function loginAdmin(): void
