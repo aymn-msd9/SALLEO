@@ -27,9 +27,9 @@
                                 <strong>{{ user.prenom }} {{ user.nom }}</strong>
                                 <small class="d-block text-muted">{{ user.email }}</small>
                             </td>
-                            <td>{{ admin ? 'Administrateur' : 'Utilisateur' }}</td>
-                            <td>{{ user.createdAt|format_date('medium') }}</td>
-                            <td>{{ user.total }}</td>
+                            <td data-label="Rôle">{{ admin ? 'Administrateur' : 'Utilisateur' }}</td>
+                            <td data-label="Inscription">{{ user.createdAt|format_date('medium') }}</td>
+                            <td data-label="Réservations">{{ user.total }}</td>
                             <td class="text-end">
                                 {% if user.id == app.user.id %}
                                     <span class="text-muted small">Votre compte</span>

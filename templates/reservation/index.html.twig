@@ -5,6 +5,7 @@
 {% block body %}
     <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
         <div>
+            <p class="repere">Espace personnel</p>
             <h1 class="h3 mb-1">Mes réservations</h1>
             <p class="text-muted mb-0">Historique et statut de vos demandes : {{ reservations.totalItemCount }}</p>
         </div>
@@ -29,13 +30,13 @@
                         {% for reservation in reservations %}
                             <tr>
                                 <td class="fw-semibold">{{ reservation.room.nom }}</td>
-                                <td>{{ reservation.date|format_date('long') }}</td>
-                                <td>{{ reservation.heureDebut|format_time('short') }} à {{ reservation.heureFin|format_time('short') }}</td>
-                                <td>
+                                <td data-label="Date">{{ reservation.date|format_date('long') }}</td>
+                                <td data-label="Horaire">{{ reservation.heureDebut|format_time('short') }} à {{ reservation.heureFin|format_time('short') }}</td>
+                                <td data-label="Statut">
                                     <span class="pill statut-{{ reservation.statut.cle }}">{{ reservation.statut.value }}</span>
                                 </td>
                                 {% set statut = paiements[reservation.id] ?? null %}
-                                <td>{% include 'payment/_status.html.twig' with {statut: statut, reservation: reservation} only %}</td>
+                                <td data-label="Paiement simulé">{% include 'payment/_status.html.twig' with {statut: statut, reservation: reservation} only %}</td>
                                 <td class="text-end">
                                     <a class="btn btn-outline-app btn-sm" href="{{ path('app_reservation_show', {id: reservation.id}) }}">Détail</a>
                                     {% if reservation.statut.estBloquant and reservation.debut > date() and statut != enum('App\\Enum\\StatutPaiement').Reussi %}

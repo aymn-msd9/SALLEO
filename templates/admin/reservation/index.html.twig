@@ -26,11 +26,11 @@
                                 {{ r.room.nom }}
                                 {% if not r.room.active %}<small class="d-block text-muted">Désactivée</small>{% endif %}
                             </td>
-                            <td>{{ r.user.prenom }} {{ r.user.nom }}<small class="d-block text-muted">{{ r.user.email }}</small></td>
-                            <td>{{ r.date|format_date('long') }}<br>{{ r.heureDebut|format_time('short') }} à {{ r.heureFin|format_time('short') }}</td>
-                            <td><span class="pill statut-{{ r.statut.cle }}">{{ r.statut.value }}</span></td>
-                            <td>{% include 'payment/_status.html.twig' with {statut: paiements[r.id] ?? null, reservation: r} only %}</td>
-                            <td class="text-end text-nowrap">
+                            <td data-label="Demandeur">{{ r.user.prenom }} {{ r.user.nom }}<small class="d-block text-muted">{{ r.user.email }}</small></td>
+                            <td data-label="Date et horaire">{{ r.date|format_date('long') }}<br>{{ r.heureDebut|format_time('short') }} à {{ r.heureFin|format_time('short') }}</td>
+                            <td data-label="Statut"><span class="pill statut-{{ r.statut.cle }}">{{ r.statut.value }}</span></td>
+                            <td data-label="Paiement simulé">{% include 'payment/_status.html.twig' with {statut: paiements[r.id] ?? null, reservation: r} only %}</td>
+                            <td class="text-end">
                                 {% if r.statut.cle == 'attente' %}
                                     {% for decision in ['accepter', 'refuser'] %}
                                         {% if decision == 'refuser' or (r.room.active and r.debut > date()) %}

@@ -1,0 +1,13 @@
+{%- macro salle(nom) -%}
+<svg width="29" height="29" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    {%- if nom starts with 'Laboratoire' -%}
+        <rect x="2" y="4" width="20" height="13" rx="1.5"/><path d="M12 17v4m-5 0h10"/>
+    {%- elseif nom starts with 'Amphithéâtre' -%}
+        <path d="M3 20h18V4h-6v5H9v5H3zm6-6h12M15 9h6"/>
+    {%- elseif nom in ['Salle de réunion', 'Salle de projet'] -%}
+        <path d="M2 13h20M5 13v7m14-7v7M6 10V5h12v5"/>
+    {%- else -%}
+        <path d="M2 21h20M5 21V3h14v18m-4-9h1"/>
+    {%- endif -%}
+</svg>
+{%- endmacro -%}

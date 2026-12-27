@@ -19,7 +19,7 @@ class AppFixtures extends Fixture
     public function load(ObjectManager $manager): void
     {
         // ---------- Users (demo accounts, fictional passwords) ----------
-        $admin = $this->creerUtilisateur('Admin', 'EMSI', 'admin@salleo.ma', 'Admin123!', ['ROLE_ADMIN']);
+        $admin = $this->creerUtilisateur('SALLEO', 'Admin', 'admin@salleo.ma', 'Admin123!', ['ROLE_ADMIN']);
         $user1 = $this->creerUtilisateur('Alaoui', 'Sara', 'sara@salleo.ma', 'User123!');
         $user2 = $this->creerUtilisateur('Bennani', 'Youssef', 'youssef@salleo.ma', 'User123!');
 

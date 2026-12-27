@@ -5,10 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Accueil{% endblock %} · SALLEO</title>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@600;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-
+    <link rel="preload" href="{{ asset('fonts/inter-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
     {% block stylesheets %}{% endblock %}
     {% block javascripts %}
         {% block importmap %}{{ importmap('app') }}{% endblock %}
@@ -16,15 +13,13 @@
 </head>
 <body class="d-flex flex-column min-vh-100">
 
-    <nav class="navbar navbar-expand-lg navbar-dark navbar-app">
+    <a class="visually-hidden-focusable" href="#contenu">Aller au contenu</a>
+    <nav class="navbar navbar-expand-lg navbar-light navbar-app" aria-label="Navigation principale">
         <div class="container">
             <a class="navbar-brand" href="{{ path('app_home') }}">
-                <svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true">
-                    <rect x="0" y="0" width="12" height="5" rx="1.5" fill="#b9a6f0"/>
-                    <rect x="14" y="0" width="12" height="5" rx="1.5" fill="#ffffff"/>
-                    <rect x="6" y="8.5" width="14" height="5" rx="1.5" fill="#ffffff"/>
-                    <rect x="0" y="17" width="8" height="5" rx="1.5" fill="#ffffff"/>
-                    <rect x="10" y="17" width="16" height="5" rx="1.5" fill="#b9a6f0"/>
+                <svg class="logo-porte" width="32" height="36" viewBox="0 0 32 36" fill="currentColor" aria-hidden="true">
+                    <path d="M1 2h29v29h-5V7H6v24H1z"/>
+                    <path fill-rule="evenodd" d="M8 9l14-1v28L8 31zm10 11a1.35 1.35 0 1 0 0 2.7 1.35 1.35 0 1 0 0-2.7"/>
                 </svg>
                 SALLEO
             </a>
@@ -36,15 +31,15 @@
             <div class="collapse navbar-collapse" id="menuPrincipal">
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                     <li class="nav-item">
-                        <a class="nav-link" href="{{ path('app_home') }}">Accueil</a>
+                        <a class="nav-link" href="{{ path('app_home') }}"{% if app.current_route == 'app_home' %} aria-current="page"{% endif %}>Accueil</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link{{ app.current_route starts with 'app_room' ? ' active' : '' }}"
-                           href="{{ path('app_room_index') }}">Salles</a>
+                           href="{{ path('app_room_index') }}"{% if app.current_route == 'app_room_index' %} aria-current="page"{% endif %}>Salles</a>
                     </li>
                     {% if app.user %}
                         <li class="nav-item">
-                            <a class="nav-link{{ app.current_route starts with 'app_reservation' ? ' active' : '' }}"
+                            <a class="nav-link{{ app.current_route starts with 'app_reservation' or app.current_route starts with 'app_payment' ? ' active' : '' }}"
                                href="{{ path('app_reservation_index') }}">Mes réservations</a>
                         </li>
                     {% endif %}
@@ -54,11 +49,8 @@
                                href="{{ path('admin_dashboard') }}">Administration</a>
                         </li>
                     {% endif %}
-                    {# Les liens Salles, Mes réservations et Administration #}
-                    {# seront ajoutés avec leurs routes (phases 5 à 7). #}
                 </ul>
-
-                <ul class="navbar-nav align-items-lg-center gap-lg-2">
+                <ul class="navbar-nav align-items-lg-center">
                     {% if app.user %}
                         <li class="nav-item">
                             <span class="navbar-text me-lg-2">{{ app.user.prenom }} {{ app.user.nom }}</span>
@@ -83,7 +75,7 @@
         </div>
     </nav>
 
-    <main class="container flex-grow-1 py-5">
+    <main id="contenu" class="container flex-grow-1 annuaire{{ app.current_route in ['app_home', 'app_room_index'] ? '' : ' interieur' }}">
         {% for type, messages in app.flashes %}
             {% for message in messages %}
                 <div class="alert alert-{{ type == 'error' ? 'danger' : type }} alert-dismissible fade show" role="alert">

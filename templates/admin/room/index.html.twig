@@ -26,15 +26,15 @@
                     {% for room in rooms %}
                         <tr>
                             <td class="fw-semibold">{{ room.nom }}</td>
-                            <td>{{ room.capacite }} places</td>
-                            <td>
+                            <td data-label="Capacité">{{ room.capacite }} places</td>
+                            <td data-label="État">
                                 {% if room.active %}
                                     <span class="pill statut-acceptee">Active</span>
                                 {% else %}
                                     <span class="pill statut-annulee">Désactivée</span>
                                 {% endif %}
                             </td>
-                            <td class="text-end text-nowrap">
+                            <td class="text-end">
                                 <a class="btn btn-outline-app btn-sm"
                                    href="{{ path('admin_room_edit', {id: room.id}) }}">Modifier</a>
 

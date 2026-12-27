@@ -1,0 +1,376 @@
+/* Identité visuelle SALLEO */
+@font-face {
+    font-family: Inter;
+    src: url('../fonts/inter-latin-wght-normal.woff2') format('woff2');
+    font-weight: 100 900;
+    font-display: swap;
+}
+:root {
+    --bs-secondary-color: var(--muted);
+    --bs-border-color: var(--line);
+    --bs-primary: var(--signal);
+    --bs-primary-rgb: 22, 61, 204;
+    --ink: #121419;
+    --muted: #515760;
+    --line: #dadddf;
+    --signal: #163dcc;
+    --signal-pressed: #102c99;
+    --tint: #edf1ff;
+    --font-display: Inter, Arial, sans-serif;
+    --font-text: var(--font-display);
+    --bs-body-font-family: var(--font-text);
+    --bs-body-color: var(--ink);
+    --bs-body-bg: white;
+    --bs-heading-color: var(--ink);
+    --bs-link-color-rgb: 22, 61, 204;
+    --bs-link-hover-color-rgb: 16, 44, 153;
+    --bs-border-radius: 5px;
+    --bs-focus-ring-color: rgb(22 61 204 / 25%);
+}
+body { letter-spacing: -.015em; -webkit-font-smoothing: antialiased; }
+.container { max-width: 1272px; padding-inline: clamp(20px, 4vw, 48px); }
+:focus-visible, .navbar .nav-link:focus-visible, .btn:focus-visible, .page-link:focus-visible {
+    outline: 3px solid var(--signal);
+    outline-offset: 4px;
+    box-shadow: none;
+}
+.visually-hidden-focusable:focus { padding: 12px; margin: 6px; }
+.navbar-app {
+    --bs-navbar-color: var(--ink);
+    --bs-navbar-hover-color: var(--signal);
+    --bs-navbar-active-color: var(--signal);
+    --bs-navbar-brand-hover-color: var(--ink);
+    background: white;
+    border-bottom: 1px solid var(--line);
+    padding-block: 0;
+    font-size: .9375rem;
+    font-weight: 550;
+}
+.navbar-app .navbar-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin-right: clamp(40px, 5vw, 80px);
+    color: var(--ink);
+    letter-spacing: -.055em;
+    font-size: 1.6rem;
+    font-weight: 830;
+}
+.logo-porte, .nav-link:is([aria-current], .active), .annuaire h1 span, .plaque svg { color: var(--signal); }
+.navbar .navbar-text, .capacite svg, .equipements, .cycle dd { color: var(--muted); }
+.navbar-app .navbar-nav { --bs-navbar-nav-link-padding-x: 0; gap: clamp(22px, 2.6vw, 40px); }
+.navbar-app .nav-link { display: flex; align-items: center; position: relative; min-height: 80px; }
+.nav-link:is([aria-current], .active)::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 3px;
+    background: var(--signal);
+}
+.btn-outline-app, .btn-outline-secondary, .navbar-app .btn, .action-secondaire {
+    --bs-btn-color: var(--ink);
+    --bs-btn-bg: white;
+    --bs-btn-border-color: #aeb3ba;
+    --bs-btn-hover-bg: var(--tint);
+    --bs-btn-hover-border-color: var(--signal);
+    --bs-btn-hover-color: var(--signal);
+    --bs-btn-active-color: var(--signal-pressed);
+    --bs-btn-active-bg: var(--tint);
+    --bs-btn-active-border-color: var(--signal-pressed);
+}
+.navbar-app .btn {
+    padding: 10px 18px;
+    font-weight: 600;
+    min-height: 44px;
+    border-color: var(--ink);
+    border-radius: var(--bs-border-radius);
+}
+.navbar-app .navbar-toggler { padding: 8px; border: 0; }
+.annuaire { padding-block: clamp(44px, 4.4vw, 68px) 72px; }
+.repere, .liste-salles th {
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: .75rem;
+    letter-spacing: .12em;
+}
+.repere { display: flex; align-items: center; gap: 12px; color: var(--signal); margin-bottom: 23px; }
+.repere::before { content: ""; width: 32px; height: 3px; background: currentColor; }
+.annuaire h1 {
+    margin: 0;
+    font-size: clamp(3.5rem, 6.1vw, 5.1rem);
+    line-height: .99;
+    letter-spacing: -.065em;
+    font-weight: 710;
+}
+.annuaire h2 {
+    font-size: clamp(1.6rem, 2.45vw, 2.125rem);
+    font-weight: 680;
+    letter-spacing: -.045em;
+    margin: 0;
+}
+.annuaire .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    font-weight: 600;
+    letter-spacing: -.02em;
+    padding: 8px 18px;
+}
+.btn-app, .action-principale {
+    --bs-btn-color: white;
+    --bs-btn-bg: var(--signal);
+    --bs-btn-hover-color: white;
+    --bs-btn-hover-bg: var(--signal-pressed);
+    --bs-btn-active-color: white;
+    --bs-btn-active-bg: var(--ink);
+}
+
+/* Accueil */
+.accueil-intro {
+    display: grid;
+    grid-template-columns: 44fr 51fr;
+    align-items: center;
+    gap: 5%;
+    margin-bottom: clamp(64px, 5vw, 84px);
+}
+.accueil-intro img {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    aspect-ratio: 1.41;
+    object-fit: cover;
+    object-position: 34% center;
+    border-radius: 6px;
+}
+.accueil-texte {
+    font-size: clamp(1.0625rem, 1.32vw, 1.125rem);
+    line-height: 1.6;
+    max-width: 42ch;
+    margin: 24px 0 32px;
+}
+.accueil-intro .btn { min-height: 54px; gap: 24px; padding: 12px 23px; }
+.horaire, .statuts { border-top: 1px solid var(--line); padding-top: 38px; }
+.horaire-entete, .legende, .legende span { display: flex; align-items: center; }
+.horaire-entete { justify-content: space-between; flex-wrap: wrap; gap: 18px; margin-bottom: 24px; }
+.legende { font-size: .875rem; font-weight: 500; gap: 24px; }
+.legende span { gap: 9px; }
+.legende span::before { content: ""; width: 15px; height: 15px; border-radius: 3px; }
+.legende .acceptee::before, .slot.acceptee { background: var(--signal); color: white; }
+.legende .attente::before, .slot.attente {
+    background: var(--tint);
+    color: var(--signal-pressed);
+    border: 1px dashed var(--signal);
+}
+.planning-scroll { position: relative; border: 1px solid var(--line); border-radius: 6px; }
+.planning-grid { min-width: 0; }
+.planning-row { grid-template-columns: 11rem repeat(10, minmax(0, 1fr)); min-height: 3.6rem; }
+.planning-room, .planning-hour { font-size: .9375rem; font-weight: 600; }
+.planning-room { background: white; padding-left: 20px; border-right: 1px solid var(--line); }
+.planning-head, .planning-head .planning-room { background: #f6f7f8; min-height: 2.875rem; }
+.planning-hour { justify-content: center; padding: 0; font-size: .875rem; font-weight: 550; }
+.slot {
+    grid-column: var(--debut) / var(--fin);
+    justify-content: center;
+    padding: 0;
+    margin: 8px 4px;
+    border: 0;
+    font-size: .8125rem;
+    letter-spacing: -.015em;
+}
+.planning-note { font-size: .9375rem; margin-top: 18px; }
+.statuts { margin-top: 56px; display: grid; grid-template-columns: 1fr 2fr; gap: 24px; }
+.cycle-ligne:first-child { border-top: 0; padding-top: 0; }
+.cycle-ligne:last-child { border-bottom: 0; }
+
+/* Répertoire */
+.repertoire {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    margin-bottom: 40px;
+}
+.repertoire .repere { grid-column: 1 / -1; margin-bottom: 15px; }
+.total { color: var(--muted); font-weight: 500; margin-bottom: 5px; }
+.liste-salles table { width: 100%; table-layout: fixed; overflow-wrap: anywhere; }
+.liste-salles th { color: var(--muted); border-bottom: 2px solid var(--ink); padding: 0 0 14px; }
+.liste-salles th:first-child { width: 33%; }
+.liste-salles th:nth-child(2) { width: 16%; }
+.liste-salles th:last-child { width: 16%; }
+.liste-salles td { padding: 22px 16px 22px 0; border-bottom: 1px solid var(--line); }
+.plaque, .capacite span { display: flex; align-items: center; gap: 10px; }
+.plaque {
+    color: var(--ink);
+    text-decoration: none;
+    font-size: clamp(1.17rem, 1.75vw, 1.55rem);
+    font-weight: 630;
+    line-height: 1.2;
+    min-height: 46px;
+    letter-spacing: -.04em;
+    gap: 20px;
+}
+.plaque:hover, .plaque:focus-visible { color: var(--signal); text-decoration: underline; text-underline-offset: 4px; }
+.liste-salles svg { flex-shrink: 0; }
+.plaque.avec-code { font-size: 2.25rem; font-weight: 700; letter-spacing: -.055em; }
+.capacite { font-weight: 550; }
+.liste-salles .fiche { padding-right: 0; }
+.fiche a { font-size: .9375rem; }
+.pagination {
+    --bs-pagination-active-bg: var(--signal);
+    --bs-pagination-active-border-color: var(--signal);
+    --bs-pagination-color: var(--signal);
+    --bs-pagination-hover-color: var(--signal-pressed);
+    --bs-pagination-focus-color: var(--signal-pressed);
+    --bs-pagination-padding-y: 10px;
+    --bs-pagination-padding-x: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+@media (max-width: 1139.98px) {
+    .planning-row { display: flex; align-items: center; gap: 8px; padding: 12px; }
+    .planning-head, .planning-cell { display: none; }
+    .planning-head + .planning-row { border-top: 0; }
+    .planning-room { flex: 1; border: 0; padding: 0; }
+    .slot { min-height: 38px; padding: 4px 10px; margin: 0; }
+}
+@media (max-width: 991.98px) {
+    .navbar-app { padding-block: 12px; }
+    .navbar-app .navbar-nav { gap: 4px; }
+    .navbar-app .nav-link { min-height: 48px; }
+    .navbar-app .nav-link:is([aria-current], .active)::after { display: none; }
+    .navbar-app .nav-link:is([aria-current], .active) { font-weight: 750; }
+    .accueil-intro, .statuts { grid-template-columns: 1fr; gap: 32px; }
+    .accueil-intro img { height: auto; aspect-ratio: 2; }
+    .accueil-texte { max-width: 56ch; }
+    .annuaire h1 { font-size: clamp(3rem, 13vw, 4.5rem); }
+    .liste-salles th:first-child { width: 36%; }
+    .liste-salles th:nth-child(2) { width: 18%; }
+    .liste-salles th:last-child { width: 116px; }
+    .plaque { gap: 10px; }
+}
+@media (max-width: 767.98px) {
+    .container { padding-inline: 20px; }
+    .annuaire { padding-block: 32px 48px; }
+    .repere { margin-bottom: 16px; }
+    .accueil-intro { margin-bottom: 36px; }
+    .accueil-intro img { aspect-ratio: 1.52; }
+    .accueil-texte { margin: 18px 0 24px; font-size: 1rem; }
+    .accueil-intro .d-flex { gap: 10px !important; }
+    .accueil-intro .btn { padding: 10px 16px; min-height: 50px; gap: 12px; font-size: .9375rem; }
+    .horaire, .statuts { padding-top: 28px; }
+    .horaire-entete { margin-bottom: 18px; }
+    .planning-row { flex-wrap: wrap; padding: 16px; }
+    .planning-room { flex-basis: 100%; }
+    .planning-note { font-size: .875rem; }
+    .repertoire { margin-bottom: 26px; }
+    .total { font-size: .875rem; }
+    .liste-salles table, .liste-salles tbody { display: block; }
+    .liste-salles thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+    .liste-salles tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        padding: 14px 0 20px;
+        border-top: 1px solid var(--line);
+    }
+    .liste-salles tr:first-child { border-color: var(--ink); }
+    .liste-salles td { padding: 0; border: 0; }
+    .fiche { grid-area: 1 / 2 / 3 / 3; align-self: center; }
+    .fiche .btn { font-size: .875rem; padding-inline: 12px; }
+    .plaque { gap: 12px; font-size: 1.15rem; padding-right: 8px; }
+    .plaque.avec-code { font-size: 1.8rem; }
+    .capacite, .equipements { padding-left: 41px !important; font-size: .9375rem; }
+    .equipements { grid-column: 1 / -1; margin-top: 2px; }
+    .capacite svg { display: none; }
+}
+@media (max-width: 359.98px) {
+    .accueil-intro .btn { width: 100%; }
+    .repertoire { grid-template-columns: 1fr; row-gap: 10px; }
+    .pagination { --bs-pagination-padding-x: 10px; }
+}
+
+/* Espaces de réservation et d’administration */
+.interieur { overflow-wrap: anywhere; }
+.interieur h1 {
+    font-size: clamp(2.125rem, 4vw, 3.75rem);
+    line-height: 1.08;
+    letter-spacing: -.055em;
+}
+.interieur h1::after { content: "."; color: var(--signal); }
+.interieur .repere { margin-bottom: 14px; }
+.interieur h2, .interieur legend { font-size: 1.375rem; font-weight: 670; letter-spacing: -.035em; }
+.interieur h2 { margin-bottom: 12px; }
+.interieur a.small { display: inline-block; font-weight: 570; margin-bottom: 12px; }
+.interieur a.small:hover { text-decoration: underline !important; }
+.nom-fiche svg { width: .85em; height: .85em; margin-right: .25em; color: var(--signal); }
+.panneau:not(.p-0) {
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: clamp(20px, 3vw, 36px);
+}
+.panneau:has(> form), section.panneau:has(h1) { border-top: 4px solid var(--signal); }
+.panneau h1 { font-size: clamp(2rem, 3.3vw, 2.625rem); }
+.panneau.h-100:not(section) { display: flex; flex-direction: column; align-items: start; }
+.panneau.h-100 > a { margin-top: auto; }
+.panneau ul:not(.list-unstyled) { padding-left: 1.25rem; }
+.panneau li::marker { color: var(--signal); }
+.panneau li + li { margin-top: 6px; }
+.recapitulatif { border-block: 1px solid var(--line); padding-block: 20px; }
+.recapitulatif strong { font-size: 1.4rem; letter-spacing: -.04em; }
+.recapitulatif .h4 { color: var(--signal); }
+.panneau dt, .form-label, .form-check-label { font-size: .9375rem; font-weight: 600; }
+.form-control, .form-select { min-height: 46px; border-color: #aeb3ba; min-width: 0; }
+.form-control:focus, .form-select:focus, .form-check-input:focus {
+    border-color: var(--signal);
+    box-shadow: 0 0 0 3px var(--tint);
+}
+.form-check-input:checked { background-color: var(--signal); border-color: var(--signal); }
+.form-check-label, .form-check-input { cursor: pointer; }
+.panneau form .d-flex { flex-wrap: wrap; }
+.interieur .btn-sm { padding-inline: 14px; }
+.btn-outline-app { --bs-btn-color: var(--signal); --bs-btn-border-color: var(--signal); }
+
+/* Listes de gestion */
+.table-salles { font-size: .9375rem; }
+.table-salles th {
+    padding: 12px 8px;
+    border-bottom: 2px solid var(--ink);
+    color: var(--muted);
+    text-transform: uppercase;
+    font-size: .75rem;
+    letter-spacing: .09em;
+}
+.table-salles td { padding-block: 18px; }
+.table-salles tr > :first-child { padding-left: 0; }
+.table-salles td:first-child { font-weight: 630; font-size: 1.125rem; letter-spacing: -.035em; }
+.table-salles tr > :last-child { padding-right: 0; }
+.table-salles small { font-size: .875rem; letter-spacing: normal; font-weight: 400; }
+.table-salles .btn { margin-block: 3px; }
+.table-salles .btn:focus-visible { outline-offset: 0; outline-width: 2px; }
+.table-salles .pill { white-space: nowrap; }
+@media (min-width: 992px) and (max-width: 1199.98px) {
+    .navbar-app .navbar-nav { gap: 16px; }
+    .navbar-app .navbar-brand { margin-right: 24px; }
+}
+@media (max-width: 991.98px) {
+    .table-salles, .table-salles tbody { display: block; }
+    .table-salles thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+    .table-salles tr { display: block; padding-block: 18px; border-bottom: 1px solid var(--line); }
+    .table-salles tr:first-child { border-top: 2px solid var(--ink); }
+    .table-salles td { display: block; padding: 4px 0; border: 0; }
+    .table-salles td:first-child { font-size: 1.375rem; padding-bottom: 10px; }
+    .table-salles td[data-label] { text-align: right; }
+    .table-salles td[data-label]::before { content: attr(data-label); float: left; color: var(--muted); font-size: .875rem; }
+    .table-salles td.text-end { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 10px; }
+    .table-salles .btn { margin: 0; }
+}
+@media (max-width: 575.98px) {
+    .panneau .d-flex > .btn { width: 100%; }
+    .recapitulatif .text-end { text-align: left !important; }
+    .interieur .btn-sm { padding-inline: 10px; }
+    .panneau:not(.p-0) { padding-inline: 16px; }
+}
+@media print {
+    .navbar-app, .pied { display: none; }
+    .annuaire { padding: 0; }
+}

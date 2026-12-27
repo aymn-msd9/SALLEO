@@ -3,6 +3,27 @@
 {% block title %}Accueil{% endblock %}
 
 {% block body %}
+    <section class="accueil-intro">
+        <div>
+            <p class="repere">Réservation de salles</p>
+            <h1>Trouvez une<br> salle libre<span>.</span></h1>
+            <p class="accueil-texte">Consultez les capacités et les équipements des salles.
+                SALLEO vérifie votre créneau et transmet votre demande à un administrateur.</p>
+            <div class="d-flex flex-wrap gap-3">
+                <a class="btn action-principale" href="{{ path('app_room_index') }}">
+                    Voir les salles
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 12h18m-7-7 7 7-7 7"/>
+                    </svg>
+                </a>
+                {% if not app.user %}
+                    <a class="btn action-secondaire" href="{{ path('app_login') }}">Se connecter</a>
+                {% endif %}
+            </div>
+        </div>
+        <img src="{{ asset('images/salle-a101.webp') }}" alt="" width="1536" height="1024" fetchpriority="high">
+    </section>
+
     {# Example day shown in the timetable. Hours are whole numbers (9 = 9 h). #}
     {% set planning = [
         {salle: 'Salle A101', blocs: [
@@ -21,84 +42,47 @@
         ]}
     ] %}
 
-    <section class="row align-items-center gy-5 gx-lg-5">
-        <div class="col-lg-5">
-            <h1 class="accueil-titre">Trouvez une salle libre et réservez-la en quelques minutes.</h1>
-            <p class="accueil-texte">
-                SALLEO affiche les salles avec leur capacité et leurs équipements,
-                vérifie qu'aucun créneau ne se chevauche, puis transmet votre demande
-                à un administrateur.
-            </p>
-            <div class="d-flex flex-wrap gap-2">
-                <a class="btn btn-app" href="{{ path('app_room_index') }}">Voir les salles</a>
-                {% if not app.user %}
-                    <a class="btn btn-outline-app" href="{{ path('app_login') }}">Se connecter</a>
-                {% endif %}
+    <section class="horaire" aria-labelledby="titre-planning">
+        <div class="horaire-entete">
+            <h2 id="titre-planning">Exemple de planning</h2>
+            <div class="legende">
+                <span class="acceptee">Acceptée</span>
+                <span class="attente">En attente</span>
             </div>
         </div>
-
-        <div class="col-lg-7">
-            <div class="planning" role="img"
-                 aria-label="Exemple d'emploi du temps : quatre salles, de 8 h à 18 h, avec des créneaux acceptés et en attente.">
-                <div class="planning-scroll">
-                    <div class="planning-grid">
-                        <div class="planning-row planning-head">
-                            {% for h in 8..17 %}
-                                <span class="planning-hour" style="grid-column: {{ h - 6 }}">{{ h }} h</span>
-                            {% endfor %}
-                        </div>
-
-                        {% for ligne in planning %}
-                            <div class="planning-row">
-                                <span class="planning-room">{{ ligne.salle }}</span>
-                                {% for h in 8..17 %}
-                                    <span class="planning-cell" style="grid-column: {{ h - 6 }}"></span>
-                                {% endfor %}
-                                {% for bloc in ligne.blocs %}
-                                    <span class="slot statut-{{ bloc.statut }}"
-                                          style="grid-column: {{ bloc.debut - 6 }} / {{ bloc.fin - 6 }}">{{ bloc.libelle }}</span>
-                                {% endfor %}
-                            </div>
+        <div class="planning-scroll" role="region" aria-label="Exemple de journée de 8 h à 18 h">
+            <div class="planning-grid">
+                <div class="planning-row planning-head">
+                    <span class="planning-room">Salle</span>
+                    {% for h in 8..17 %}
+                        <span class="planning-hour">{{ h }} h</span>
+                    {% endfor %}
+                </div>
+                {% for ligne in planning %}
+                    <div class="planning-row">
+                        <span class="planning-room">{{ ligne.salle }}</span>
+                        {% for h in 8..17 %}
+                            <span class="planning-cell" style="grid-column: {{ h - 6 }}"></span>
+                        {% endfor %}
+                        {% for bloc in ligne.blocs %}
+                            <span class="slot {{ bloc.statut }}" style="--debut: {{ bloc.debut - 6 }}; --fin: {{ bloc.fin - 6 }}">
+                                <span class="visually-hidden">{{ bloc.libelle }} de </span>{{ bloc.debut }} h – {{ bloc.fin }} h
+                            </span>
                         {% endfor %}
                     </div>
-                </div>
+                {% endfor %}
             </div>
-            <p class="planning-note">
-                Exemple de journée. Un créneau en attente ou accepté bloque la salle,
-                un créneau refusé ou annulé la libère. Deux créneaux qui se suivent,
-                comme 9 h-10 h et 10 h-11 h, sont autorisés.
-            </p>
         </div>
+        <p class="planning-note">Deux réservations peuvent se suivre. Si un créneau se termine à 10 h, le suivant peut commencer à 10 h.</p>
     </section>
 
-    <section class="row gy-5 gx-lg-5 mt-4 pt-5">
-        <div class="col-lg-4">
-            <h2 class="h3">Ce qui arrive à votre demande</h2>
-            <p class="text-muted">
-                Chaque demande passe par un administrateur. Voici ce que signifie
-                chaque statut.
-            </p>
-        </div>
-
-        <div class="col-lg-8">
-            <dl class="cycle">
-                <div class="cycle-ligne">
-                    <dt><span class="pill statut-attente">En attente</span></dt>
-                    <dd>Votre demande est envoyée et le créneau est déjà réservé pour vous, le temps qu'un administrateur la traite.</dd>
-                </div>
-                <div class="cycle-ligne">
-                    <dt><span class="pill statut-acceptee">Acceptée</span></dt>
-                    <dd>Le créneau est confirmé. Vous pouvez ensuite simuler le paiement depuis le détail de la réservation.</dd>
-                </div>
-                <div class="cycle-ligne">
-                    <dt><span class="pill statut-refusee">Refusée</span></dt>
-                    <dd>Le créneau est libéré pour les autres. Vous pouvez en demander un autre.</dd>
-                </div>
-                <div class="cycle-ligne">
-                    <dt><span class="pill statut-annulee">Annulée</span></dt>
-                    <dd>Vous avez annulé la demande, et le créneau est de nouveau disponible.</dd>
-                </div>
-            </dl>
-        </div>
+    <section class="statuts">
+        <h2>Suivre sa demande</h2>
+        <dl class="cycle">
+            <div class="cycle-ligne"><dt>En attente</dt><dd>Le créneau est bloqué pendant l’examen de votre demande.</dd></div>
+            <div class="cycle-ligne"><dt>Acceptée</dt><dd>Votre salle est réservée. Vous pouvez simuler le paiement depuis la fiche de réservation.</dd></div>
+            <div class="cycle-ligne"><dt>Refusée</dt><dd>Le créneau est libéré. Vous pouvez en demander un autre.</dd></div>
+            <div class="cycle-ligne"><dt>Annulée</dt><dd>Vous avez annulé votre demande. Le créneau est de nouveau libre.</dd></div>
+        </dl>
     </section>
 {% endblock %}

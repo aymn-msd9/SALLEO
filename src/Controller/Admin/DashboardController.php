@@ -33,7 +33,7 @@ final class DashboardController extends AbstractController
             'datasets' => [[
                 'label' => 'Réservations',
                 'data' => array_values($totaux),
-                'backgroundColor' => ['#d9a21b', '#2e8b57', '#c4414f', '#8c869c'],
+                'backgroundColor' => ['#d9a21b', '#2e8b57', '#c4414f', '#818997'],
             ]],
         ])->setOptions($options + [
             'cutout' => '65%',
@@ -46,7 +46,7 @@ final class DashboardController extends AbstractController
             'datasets' => [[
                 'label' => 'Heures acceptées',
                 'data' => $heures,
-                'backgroundColor' => '#6b4cc4',
+                'backgroundColor' => '#163dcc',
                 'borderRadius' => 4,
                 'maxBarThickness' => 22,
             ]],
