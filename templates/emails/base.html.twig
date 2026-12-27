@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="fr">
+<body style="margin:0;background:#f4f1fa;color:#221a38;font:16px/1.5 Arial,sans-serif;padding:24px">
+    <div style="max-width:540px;margin:auto;background:white;border-radius:12px;padding:24px">
+        <strong style="color:#6b4cc4;letter-spacing:2px">SALLEO</strong>
+        <h1 style="font-size:22px">{{ sujet }}</h1>
+        <p>Bonjour {{ reservation.user.prenom }},</p>
+        <p>{% block message %}{% endblock %}</p>
+        <p style="background:#f4f1fa;padding:16px;border-radius:8px">
+            <strong>{{ reservation.room.nom }}</strong><br>
+            {{ reservation.date|format_date('long') }} de {{ reservation.heureDebut|format_time('short') }} à {{ reservation.heureFin|format_time('short') }}<br>
+            Statut : <strong>{{ reservation.statut.value }}</strong>
+        </p>
+        <a style="color:#4e36a0;font-weight:bold" href="{{ url('app_reservation_index') }}">Mes réservations</a>
+    </div>
+</body>
+</html>

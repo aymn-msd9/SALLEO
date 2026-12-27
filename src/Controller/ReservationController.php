@@ -8,6 +8,7 @@ use App\Exception\ReservationException;
 use App\Form\ReservationType;
 use App\Repository\ReservationRepository;
 use App\Repository\RoomRepository;
+use App\Service\ReservationNotifier;
 use App\Service\ReservationService;
 use Knp\Component\Pager\PaginatorInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -48,6 +49,7 @@ final class ReservationController extends AbstractController
     public function new(
         Request $request,
         ReservationService $reservationService,
+        ReservationNotifier $notifier,
         RoomRepository $roomRepository,
     ): Response {
         /** @var User $user */
@@ -70,6 +72,7 @@ final class ReservationController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             try {
                 $reservationService->demander($reservation, $user);
+                $notifier->notifier($reservation);
 
                 $this->addFlash('success', 'Votre demande a été enregistrée. Elle est en attente de validation par un administrateur.');
 

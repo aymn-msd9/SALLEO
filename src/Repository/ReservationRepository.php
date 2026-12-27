@@ -106,6 +106,7 @@ class ReservationRepository extends ServiceEntityRepository
             ->setParameter('user', $user)
             ->orderBy('r.date', 'DESC')
             ->addOrderBy('r.heureDebut', 'DESC')
+            ->addOrderBy('r.id', 'DESC')
             ->getQuery();
     }
 }

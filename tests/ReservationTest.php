@@ -7,12 +7,16 @@ use App\Entity\Room;
 use App\Entity\User;
 use App\Enum\StatutReservation as Status;
 use App\Exception\ReservationException;
+use App\Service\ReservationNotifier;
 use App\Service\ReservationService;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Process\Process;
+use Symfony\Component\Mailer\Exception\TransportException;
+use Symfony\Component\Mailer\MailerInterface;
 
 final class ReservationTest extends WebTestCase
 {
@@ -175,6 +179,7 @@ final class ReservationTest extends WebTestCase
         }
         $db->update('reservations', $changes, ['id' => $r->getId()]);
         $this->client->request('POST', $url, ['_token' => $token]);
+        self::assertEmailCount(0);
         if ('foreign' === $scenario) {
             self::assertResponseStatusCodeSame(403);
         } else {
@@ -212,6 +217,92 @@ final class ReservationTest extends WebTestCase
         self::assertSelectorCount(1, 'tbody tr');
         self::assertSelectorExists('form[action="/reservations/'.$mine->getId().'/cancel"]');
         self::assertSelectorTextNotContains('tbody', '14:00');
+    }
+
+    public function testPersonalHistoryPagination(): void
+    {
+        $expected = [];
+        for ($i = 0; $i < 11; ++$i) {
+            $r = $this->slot()->setDate(new \DateTimeImmutable('+'.($i + 2).' days'));
+            $this->service->demander($r, $this->owner);
+            $expected[] = '/reservations/'.$r->getId().'/cancel';
+        }
+        $this->service->demander($this->slot('14:00', '15:00'), $this->other);
+        $this->client->loginUser($this->owner);
+        $actual = [];
+        foreach ([1 => 10, 2 => 1] as $number => $count) {
+            $page = $this->client->request('GET', '/reservations?page='.$number);
+            self::assertResponseIsSuccessful();
+            self::assertSelectorCount($count, 'tbody tr');
+            self::assertSelectorTextNotContains('tbody', '14:00');
+            $actual = array_merge($actual, $page->filter('tbody form')->extract(['action']));
+        }
+        self::assertSame(array_reverse($expected), $actual);
+    }
+
+    private function assertNotification(string $subject, Status $status): void
+    {
+        self::assertEmailCount(1);
+        self::assertEmailIsNotQueued(self::getMailerEvent());
+        $mail = self::getMailerMessage();
+        self::assertEmailAddressContains($mail, 'to', $this->owner->getEmail());
+        self::assertEmailAddressContains($mail, 'from', 'no-reply@salleo.test');
+        self::assertEmailSubjectContains($mail, $subject);
+        foreach (['Bonjour Test', 'PHPUnit', $status->value, '09:00', '10:00', 'http://localhost/reservations'] as $text) {
+            self::assertEmailHtmlBodyContains($mail, $text);
+            self::assertEmailTextBodyContains($mail, $text);
+        }
+    }
+
+    public function testRequestAndConflictNotifications(): void
+    {
+        $this->client->loginUser($this->owner);
+        for ($i = 0; $i < 2; ++$i) {
+            $this->client->request('GET', '/reservations/new');
+            $this->client->submitForm('Envoyer la demande', [
+                'reservation[room]' => $this->room->getId(),
+                'reservation[date]' => (new \DateTimeImmutable('+2 days'))->format('Y-m-d'),
+                'reservation[heureDebut]' => '09:00',
+                'reservation[heureFin]' => '10:00',
+            ], 'POST', ['HTTP_ORIGIN' => 'http://localhost']);
+            if (0 === $i) {
+                self::assertResponseRedirects('/reservations');
+                $this->assertNotification('Demande de réservation enregistrée', Status::EnAttente);
+            } else {
+                self::assertSelectorTextContains('main', 'déjà réservée');
+                self::assertEmailCount(0);
+            }
+        }
+    }
+
+    public function testSmtpTimeout(): void
+    {
+        $factory = self::getContainer()->get('mailer.transport_factory');
+        $smtp = $factory->fromString('smtp://127.0.0.1:1025');
+        self::assertSame(2.0, $smtp->getStream()->getTimeout());
+    }
+
+    public function testMailFailureAfterCommit(): void
+    {
+        $r = $this->existing();
+        $this->loginAdmin();
+        $this->client->disableReboot();
+        $page = $this->client->request('GET', '/admin/reservations');
+        $mailer = $this->createMock(MailerInterface::class);
+        $mailer->expects(self::once())->method('send')->willReturnCallback(function () use ($r): void {
+            self::assertFalse($this->em->getConnection()->isTransactionActive());
+            $this->assertStoredStatus($r, Status::Acceptee);
+            throw new TransportException('SMTP indisponible');
+        });
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects(self::once())->method('error')->with('Échec de notification de réservation.', [
+            'reservation_id' => $r->getId(), 'statut' => 'Acceptée', 'erreur' => TransportException::class,
+        ]);
+        self::getContainer()->set(ReservationNotifier::class, new ReservationNotifier($mailer, $logger));
+        $form = $page->filter('form[action^="/admin/reservations/'.$r->getId().'/accepter"]')->form();
+        $this->client->submit($form);
+        self::assertResponseRedirects();
+        $this->assertStoredStatus($r, Status::Acceptee);
     }
 
     private function loginAdmin(): void
@@ -284,6 +375,11 @@ final class ReservationTest extends WebTestCase
         }
 
         $this->client->request('POST', $url.$action, $values);
+        if ('valid' === $case || ('refuser' === $action && in_array($case, ['inactive', 'past'], true))) {
+            $this->assertNotification('accepter' === $action ? 'Réservation acceptée' : 'Réservation refusée', $expected);
+        } else {
+            self::assertEmailCount(0);
+        }
         if (in_array($case, ['csrf', 'wrong'], true)) {
             self::assertResponseStatusCodeSame(403);
         } else {

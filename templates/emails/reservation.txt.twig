@@ -1,0 +1,9 @@
+SALLEO — {{ sujet }}
+
+Bonjour {{ reservation.user.prenom }},
+
+{{ reservation.room.nom }}
+{{ reservation.date|format_date('long') }} de {{ reservation.heureDebut|format_time('short') }} à {{ reservation.heureFin|format_time('short') }}
+Statut : {{ reservation.statut.value }}
+
+Mes réservations : {{ url('app_reservation_index') }}
