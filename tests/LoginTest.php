@@ -33,6 +33,22 @@ final class LoginTest extends TransactionalWebTestCase
         self::assertResponseRedirects('http://localhost/login');
     }
 
+    public function testAuthenticatedLoginPageOnlyOffersCsrfProtectedPostLogout(): void
+    {
+        $user = $this->account();
+        $this->client->loginUser($user);
+        $this->client->request('GET', '/login');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('.alert-info', $user->getEmail());
+        self::assertSelectorNotExists('a[href="/logout"]');
+        self::assertSelectorExists('form[action="/logout"][method="post"] input[name="_csrf_token"]');
+
+        $this->client->submitForm('Se déconnecter', [], 'POST', self::ORIGIN);
+        self::assertResponseRedirects();
+        $this->client->request('GET', '/reservations');
+        self::assertResponseRedirects('http://localhost/login');
+    }
+
     public function testInvalidLogoutRequestsPreserveSession(): void
     {
         $this->client->loginUser($this->account());
